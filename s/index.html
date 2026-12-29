@@ -5,201 +5,155 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정산 · 딱정산</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#F3F2ED">
+<meta name="theme-color" content="#FFFFFF">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7554737322558391" crossorigin="anonymous"></script>
 <meta property="og:title" content="정산 내역 · 딱정산">
 <meta property="og:image" content="https://junishstudio.github.io/s/og.png">
 <meta property="og:description" content="누가 무엇을 얼마 썼고, 각자 얼마를 내는지.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Black+Han+Sans&display=swap" rel="stylesheet">
 <style>
-  /* v4 시안(딱정산_v4_코드정합 · A) — 영수증 그대로, 잉크·라임. 색은 앱 tokens.dart와 같다. */
-  :root{--paper:#F3F2ED;--ink:#14161A;--lime:#D9F26A;--green:#1F7A57;--coral:#E4572E;
-        --sub:#6F757C;--muted:#9AA1A8;--line:#E6E5DF;--hair:#EFEEE9;--dash:#C9CDD1;--track:#E9E8E2;
-        --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
-        --sans:Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif}
+  /* 가안(2026-12-30) — 앱 새 정산 화면과 같은 모양. 받는 사람 계좌 → 각자 보낼 돈 → 나머지는 접어 둔다. */
+  :root{--ink:#14161A;--lime:#D9F26A;--green:#1F7A57;--coral:#C2411F;--sub:#5F656C;--muted:#8B9197;
+        --hair:#E9E9E6;--line:#DFE0DB;--fill:#F3F4F1;
+        --sans:Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Hiragino Sans',system-ui,sans-serif}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);padding:20px 12px 40px;font-family:var(--sans);
-       -webkit-text-size-adjust:100%}
-  #app{max-width:520px;margin:0 auto}
+  body{margin:0;background:#fff;color:var(--ink);padding:14px 20px 40px;font-family:var(--sans);
+       word-break:keep-all;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+  button{font-family:inherit;color:inherit}
+  #app{max-width:480px;margin:0 auto}
   .ico{display:block;flex:none}
-  .num{font-variant-numeric:tabular-nums}
 
-  /* 종이 — 위·아래 톱니(절취선). 로딩 뒤 위에서 "인쇄"되며 내려온다. */
-  .paper{position:relative;background:#fff;border-radius:6px;padding:26px 22px 24px;
-         box-shadow:0 10px 30px rgba(20,22,26,.12);animation:print .6s cubic-bezier(.2,.7,.2,1) both}
-  .paper::before,.paper::after{content:'';position:absolute;left:0;right:0;height:12px;
-         background:radial-gradient(circle at 6px 6px,var(--paper) 5px,transparent 5.5px) 0 0/12px 12px repeat-x}
-  .paper::before{top:-6px}
-  .paper::after{bottom:-6px}
-  @keyframes print{from{clip-path:inset(-20px -40px 100% -40px)}to{clip-path:inset(-20px -40px -40px -40px)}}
-  @media (prefers-reduced-motion:reduce){.paper{animation:none}}
+  .brandrow{display:flex;align-items:center;gap:7px;height:32px}
+  .wordmark{font-size:14px;font-weight:700}
+  h1{margin:16px 0 0;font-size:26px;line-height:1.25;letter-spacing:-.02em;font-weight:800;overflow-wrap:anywhere}
+  .meta{margin-top:6px;font-size:15px;line-height:1.45;color:var(--sub);overflow-wrap:anywhere}
+  /* 정산한 뒤 지출이 바뀌었다 — 다시 정산 중(2026-09-26). */
+  .recalc{margin-top:16px;padding:13px 16px;border-radius:16px;border:1.5px solid var(--ink);font-size:14.5px;line-height:1.45}
+  .recalc b{display:block;font-size:15.5px;margin-bottom:2px}
 
-  .brandrow{display:flex;align-items:center;justify-content:center;gap:8px}
-  .wordmark{font-family:'Black Han Sans',var(--sans);font-size:16px;letter-spacing:.02em}
-  h1{margin:14px 0 0;text-align:center;font-family:var(--mono);font-size:24px;letter-spacing:.04em;
-     font-weight:700;overflow-wrap:anywhere}
-  .meta{margin-top:8px;text-align:center;font-family:var(--mono);font-size:12.5px;color:var(--sub)}
-  /* 정산한 뒤 항목이 더 들어왔다 — 다시 정산 중(2026-09-26). */
-  .recalc{margin:14px auto 0;padding:10px 12px;border-radius:10px;background:var(--lime);color:var(--ink);
-          font-size:13px;line-height:1.45;text-align:center}
-  .recalc b{display:block;font-size:14px;margin-bottom:2px}
-  .total{margin-top:14px;display:flex;justify-content:space-between;align-items:baseline;
-         font-family:var(--mono);font-weight:700}
-  .total .l{font-size:15px;letter-spacing:.2em}
-  .total .r{font-size:24px}
-  .total .r small{font-size:14px;margin-left:2px}
-  .mincount{margin-top:4px;text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--sub)}
-  .mincount b{background:var(--lime);color:var(--ink);padding:0 4px;border-radius:3px;font-weight:700}
-  hr{border:0;border-top:1.5px dashed var(--dash);margin:16px 0}
-  h2{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.2em;font-weight:700}
-  .sechead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-  .sechead .hint{font-size:11px;color:var(--sub)}
+  .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+  .btn{border:0;height:40px;padding:0 13px;border-radius:13px;background:var(--fill);font-weight:700;font-size:14px;
+       white-space:nowrap;flex:none;cursor:pointer}
+  button:focus-visible,summary:focus-visible,a:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
 
-  /* 이름 칩 필터 */
-  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
-  .chip{height:26px;padding:0 10px;border-radius:13px;border:0;background:var(--paper);color:var(--ink);
-        display:inline-flex;align-items:center;font:400 12px var(--sans);cursor:pointer}
-  .chip.on{background:var(--ink);color:#fff;font-weight:600}
+  /* 받는 사람 */
+  .to{background:var(--lime);border-radius:24px;padding:18px;margin-top:18px}
+  .who{display:flex;align-items:center;gap:11px;min-width:0}
+  .who .av{width:42px;height:42px;font-size:16px;background:#fff!important}
+  .who b{font-size:20px;line-height:1.3;font-weight:800;letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
+  .acc{margin-top:16px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+  .acc b{display:block;font-size:26px;line-height:1.25;font-weight:800;letter-spacing:-.01em;margin-top:2px}
+  .to .full{width:100%;height:52px;margin-top:16px;border-radius:17px;background:var(--ink);color:#fff;font-size:16px}
 
-  /* 사람 캡슐 — 앱 PersonColors와 같은 파스텔 */
-  .pill{display:inline-block;height:26px;line-height:26px;padding:0 10px;border-radius:13px;
-        font-size:12.5px;font-weight:600;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis;
-        min-width:0;flex:0 1 auto}
+  .h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:20px}
+  .h b{font-size:16px;font-weight:700;flex:none}
+  .h span{font-size:14px;color:var(--sub);text-align:right}
 
-  /* 송금 카드 — 첫 장만 잉크 반전 */
-  .send{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
-  .send .top{display:flex;align-items:center;gap:7px;min-width:0}
-  .send .top .arrow{color:var(--muted)}
-  .send .amt{margin-left:auto;padding-left:4px;font-family:var(--mono);font-size:19px;font-weight:700;white-space:nowrap}
-  .send .acc{margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;
-             font-family:var(--mono);font-size:12px;color:#4C5259}
-  .send .acc>span{overflow-wrap:anywhere;min-width:0}
-  .copy{height:26px;padding:0 10px;border-radius:13px;border:0;background:var(--ink);color:#fff;flex:none;
-        display:inline-flex;align-items:center;gap:4px;font:700 11px var(--sans);cursor:pointer}
-  .copy.done{background:var(--lime);color:var(--ink)}
-  .send.hero{background:var(--ink);border-color:var(--ink);color:#fff}
-  .send.hero .amt{color:var(--lime)}
-  .send.hero .acc{color:#C7CCD1}
-  .send.hero .copy{background:var(--lime);color:var(--ink)}
-  .send.hero .copy.done{background:#fff}
-  .empty{font-size:12px;color:var(--sub);padding:6px 0 2px}
+  /* 접었다 펴는 줄. summary 안에 버튼을 넣지 않게 금액 복사는 바깥에 겹친다. */
+  details>summary{list-style:none;cursor:pointer}
+  details>summary::-webkit-details-marker{display:none}
+  .caret{color:var(--muted);transition:transform .15s}
+  details[open]>summary .caret{transform:rotate(180deg)}
+  @media (prefers-reduced-motion:reduce){.caret{transition:none}}
+  .p{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--hair)}
+  .p>details{flex:1;min-width:0}
+  .p>details>summary{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 0}
+  .p>.btn{margin-top:13px}
+  .p:has(details[open]){display:block;position:relative}
+  .p:has(details[open])>.btn{position:absolute;top:0;right:0}
+  .p:has(details[open]):has(>.btn)>details>summary{padding-right:calc(var(--bw,82px) + 10px)}
+  .nm{flex:1;min-width:0}
+  .nm b{display:flex;align-items:center;gap:3px;font-size:16px;font-weight:600}
+  .nm b>span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.3}
+  .nm small{display:block;white-space:pre-line;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--sub)}
+  .amt{font-size:16.5px;font-weight:700;white-space:nowrap;text-align:right}
+  .amt small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--sub)}
+  .pos{color:var(--green)} .neg{color:var(--coral)} .zero{color:var(--sub);font-weight:600}
 
-  /* 결제 항목 · 점선 리더 */
-  .date{display:flex;justify-content:space-between;font-family:var(--mono);font-weight:700;font-size:13.5px;margin:10px 0 3px}
-  .date span:last-child{color:var(--sub);font-weight:500}
-  .row{display:flex;align-items:baseline;gap:8px;font-family:var(--mono);font-size:13.5px;padding:3px 0}
-  .row.in{font-size:13px;padding-left:16px}
-  .row.sub{color:var(--sub)}
-  /* 긴 항목명이 줄을 무너뜨리지 않게 한 줄로 자른다. */
-  .row>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%;flex:0 1 auto}
-  .row .note{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
-  .row .lead{flex:1;border-bottom:1.5px dotted var(--dash);transform:translateY(-4px);min-width:12px}
-  .row .amt{width:70px;text-align:right;white-space:nowrap;flex:none}
+  /* 계산 */
+  .calc{background:var(--fill);border-radius:18px;padding:9px 16px 11px;margin-bottom:12px}
+  .c{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:15px;line-height:1.4}
+  .c>span:first-child{color:var(--sub);min-width:0;overflow-wrap:anywhere}
+  .c>span:last-child{white-space:nowrap}
+  .c.sum{margin-top:5px;padding-top:12px;border-top:1.5px solid var(--ink);font-size:16.5px;font-weight:700}
+  .c.sum>span:first-child{color:inherit}
+  .calc h4{margin:9px 0 2px;padding-top:13px;border-top:1px solid var(--line);font-size:14px;font-weight:700;
+           display:flex;justify-content:space-between;gap:12px}
+  .calc h4+.c,.calc .c.i{font-size:14px}
+  .calc .c.i{padding:5px 0}
 
-  /* 타입별 */
-  h2.types{margin-bottom:6px}
-  /* 카테고리 아이콘 — 앱과 같은 옅은 색 타일 + 잉크 선 아이콘 */
-  .cico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;
-        margin-right:6px;vertical-align:-3px;font-size:11px;line-height:1;flex:none;background:var(--hair)}
-  .cico svg{display:block}
-  .accs{margin-top:10px;border:1.5px solid var(--line);border-radius:14px;padding:4px 14px}
-  .accs .accrow{display:flex;align-items:center;gap:8px;padding:9px 0;font-size:13px}
-  .accs .accrow+.accrow{border-top:1px solid var(--hair)}
-  .accs .accrow>span.v{flex:1;min-width:0;overflow-wrap:anywhere;font-family:var(--mono);font-size:12.5px}
-  .cat{margin:8px 0 4px;font-family:var(--mono);font-size:13px}
-  .cat .top{display:flex;justify-content:space-between;gap:8px}
-  .cat .top span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cat .top span:last-child{color:var(--sub);white-space:nowrap;flex-shrink:0}
-  .cat .bar{height:6px;border-radius:3px;background:var(--hair);margin-top:4px;overflow:hidden}
-  .cat .bar i{display:block;height:100%;border-radius:3px}
+  /* 나머지 정보 — 세 묶음 */
+  .folds{margin-top:34px;border-top:1px solid var(--hair)}
+  .fold{border-bottom:1px solid var(--hair)}
+  .fold>summary{display:flex;align-items:center;gap:6px;min-height:58px;padding:10px 0}
+  .fold>summary b{flex:1;font-size:16px;font-weight:600}
+  .fold>summary span{font-size:14.5px;color:var(--sub);text-align:right}
+  .fold>.in{padding-bottom:16px}
+  .fold .in>.p:last-child{border:0}
+  .day{display:flex;justify-content:space-between;font-size:14px;font-weight:700;padding:14px 0 2px}
+  .day span:last-child{font-weight:400;color:var(--sub)}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--hair)}
+  .cico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;font-size:18px;background:var(--fill)}
+  .cat{padding:9px 0}
+  .cat .top{display:flex;align-items:center;gap:12px}
+  .cat .bar{height:7px;border-radius:4px;background:var(--fill);margin-top:7px;overflow:hidden}
+  .cat .bar i{display:block;height:100%;border-radius:4px}
+  .cat .nm b{justify-content:space-between;gap:10px}
+  .cat .nm b em{font-style:normal;font-weight:700;white-space:nowrap}
+  .cat .nm b em small{display:inline;margin:0 6px 0 0;font-weight:400}
 
-  /* 개인별 — 접힘 */
-  h2.people{margin-bottom:4px}
-  details.person{border-top:1px solid var(--hair)}
-  details.person>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;
-        align-items:center;padding:11px 0;gap:10px}
-  details.person>summary::-webkit-details-marker{display:none}
-  details.person>summary .psub{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  details.person>summary .amt{margin-left:auto;font-family:var(--mono);font-size:13px;font-weight:700;white-space:nowrap}
-  details.person>summary .caret{color:var(--muted);transition:transform .15s}
-  details.person[open]>summary .caret{transform:rotate(180deg)}
-  details.person>.body{padding:0 0 10px}
-  .pos{color:var(--green)} .neg{color:var(--coral)} .zero{color:var(--sub)}
+  .foot{margin-top:22px;font-size:13px;color:var(--sub);line-height:1.65}
 
-  .foot{text-align:center;font-family:var(--mono);font-size:11.5px;color:var(--sub);line-height:1.7}
-  .barcode{margin-top:14px;display:flex;justify-content:center}
-  .barcode span{display:inline-block;height:34px;width:180px;
-    background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px)}
-  .tag{margin-top:6px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--muted);
-       overflow-wrap:anywhere}
-
-  /* 종이 밖 — 광고 · 설치 배너 · 앱 목록 */
-  /* 광고 자리(320×100) — 웹 광고 계정이 생기기 전까지 Junish 다른 앱을 하나씩 돌려 보여 준다. */
-  .ad{position:relative;margin:22px auto 0;height:100px;border-radius:14px;background:#fff;display:flex;align-items:center;
-      gap:14px;padding:0 16px;color:var(--ink);text-decoration:none;box-shadow:0 1px 0 var(--line)}
-  .ad img,.ad .no{width:60px;height:60px;border-radius:14px;flex:none;object-fit:cover}
-  .ad .no{background:var(--paper);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px}
+  /* 광고 · 설치 · 앱 목록 */
+  .ad{position:relative;margin-top:30px;min-height:92px;border-radius:20px;background:var(--fill);display:flex;align-items:center;
+      gap:13px;padding:14px 16px;color:var(--ink);text-decoration:none}
+  .ad img,.ad .no{width:56px;height:56px;border-radius:15px;flex:none;object-fit:cover}
+  .ad .no{background:#fff;display:grid;place-items:center;font-weight:700;font-size:21px}
   .ad .txt{min-width:0;flex:1}
-  .ad .n{font-size:15px;font-weight:700}
-  .ad .g{margin-top:3px;font-size:12.5px;color:var(--sub);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;
+  .ad .n{font-size:15.5px;font-weight:700}
+  .ad .n i{font-style:normal;font-weight:500;font-size:12px;color:var(--sub);margin-left:6px}
+  .ad .g{margin-top:3px;font-size:13.5px;color:var(--sub);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;
          -webkit-box-orient:vertical;overflow:hidden}
-  .ad .go{flex:none;height:32px;padding:0 12px;border-radius:16px;background:var(--ink);color:#fff;font-size:12.5px;
-          font-weight:600;display:flex;align-items:center}
-  .ad .lab{position:absolute;top:6px;right:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--muted)}
-  .promo{margin-top:14px;background:var(--ink);border-radius:22px;padding:18px;color:#fff;display:flex;flex-direction:column;gap:12px}
+  .ad .go{flex:none;height:38px;padding:0 14px;border-radius:13px;background:#fff;font-size:14px;font-weight:700;display:flex;align-items:center}
+  .promo{margin-top:26px;padding-top:24px;border-top:1px solid var(--hair)}
   .promo .head{display:flex;align-items:center;gap:12px}
-  .promo .t{font-size:15px;font-weight:700}
-  .promo .d{margin-top:2px;font-size:12.5px;color:var(--muted);line-height:1.5}
-  .stores{display:flex;gap:8px}
-  .store{flex:1;height:42px;border-radius:21px;border:0;background:var(--lime);color:var(--ink);display:flex;
-         align-items:center;justify-content:center;gap:7px;font:700 13px var(--sans);text-decoration:none;cursor:pointer}
-  .store.alt{background:#2A2E35;color:#fff}
-  .apps{margin-top:10px;background:#fff;border-radius:22px;padding:6px 16px}
-  .apps>.t{padding:10px 0 6px;font-size:12.5px;font-weight:700;color:var(--sub)}
-  .app{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid var(--hair)}
-  .app img,.app .no{width:38px;height:38px;border-radius:11px;flex:none;background:var(--track)}
-  .app .no{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .promo .t{font-size:16px;font-weight:700}
+  .promo .d{margin-top:3px;font-size:14px;color:var(--sub);line-height:1.45}
+  .stores{display:flex;gap:8px;margin-top:14px}
+  .store{flex:1;height:48px;border-radius:15px;background:var(--fill);color:var(--ink);display:flex;
+         align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:14.5px;text-decoration:none}
+  .apps{margin-top:30px}
+  .apps>.t{padding-bottom:8px;font-size:16px;font-weight:700}
+  .app{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--hair)}
+  .app img,.app .no{width:42px;height:42px;border-radius:12px;flex:none;background:var(--fill)}
+  .app .no{display:grid;place-items:center;font-weight:700;font-size:15px}
   .app .txt{flex:1;min-width:0}
-  .app .n{font-size:13.5px;font-weight:700}
-  .app .g{font-size:11.5px;color:var(--sub);line-height:1.45}
+  .app .n{font-size:15px;font-weight:600}
+  .app .g{margin-top:2px;font-size:13px;color:var(--sub);line-height:1.4}
   .app .links{display:flex;gap:6px;flex:none}
-  .app .links a{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-                background:var(--track);color:var(--ink)}
-  .app .links a.p{background:var(--ink);color:#fff}
+  .app .links a,.app .links button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+                background:var(--fill);color:var(--ink);border:0;padding:0}
   /* 아직 그 스토어에 없는 앱 — 자리는 두고 눌리면 안내만 */
-  .app .links button{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-                background:var(--track);color:var(--ink);border:0;opacity:.35;cursor:default;padding:0}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;
-         background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;
-         box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .2s}
+  .app .links button{opacity:.35}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;
+         background:var(--ink);color:#fff;font-size:14.5px;font-weight:600;padding:12px 18px;border-radius:15px;max-width:calc(100% - 40px);
+         opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.on{opacity:1}
 
   /* 상태 화면 — 만료 · 없음 · 로딩 */
-  .state{max-width:340px;margin:72px auto 0;background:#fff;border-radius:18px;padding:22px 16px;text-align:center}
-  .state .logo{width:44px;height:44px;opacity:.35;margin:0 auto}
-  .state .dots{height:44px;display:flex;align-items:center;justify-content:center;gap:5px}
-  .state .dots i{width:8px;height:8px;border-radius:50%;background:var(--ink);animation:blink 1s infinite}
-  .state .dots i:nth-child(2){animation-delay:.2s} .state .dots i:nth-child(3){animation-delay:.4s}
-  @keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
-  .state .t{margin-top:10px;font-size:15px;font-weight:700}
-  .state .d{margin-top:4px;font-size:12.5px;color:var(--sub);line-height:1.5}
-  .state .c{margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--muted)}
-  .state + .brandrow{margin-top:18px}
-  .adsense{max-width:480px;margin:14px auto 0;min-height:1px;overflow:hidden}
-  /* 불러오는 동안에도 영수증 모양 그대로 — 내용만 회색 자리 */
-  .paper.loading .sk{background:var(--track);border-radius:6px;animation:sk 1.2s ease-in-out infinite}
-  .paper.loading .sk-title{height:26px;width:52%;margin:16px auto 0}
-  .paper.loading .sk-meta{height:13px;width:70%;margin:10px auto 0}
-  .paper.loading .sk-total{height:30px;width:100%;margin:18px 0 0}
-  .paper.loading .sk-line{height:14px;width:100%;margin-top:12px}
-  .paper.loading .sk-line.short{width:60%}
-  .paper.loading .loadtext{margin-top:20px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .state{margin:88px auto 0;text-align:center}
+  .state .logo{margin:0 auto;opacity:.4}
+  .state .t{margin-top:16px;font-size:20px;font-weight:800}
+  .state .d{margin-top:7px;font-size:15px;color:var(--sub);line-height:1.5}
+  .adsense{margin-top:30px;min-height:1px;overflow:hidden}
+  .sk{background:var(--fill);border-radius:10px;animation:sk 1.2s ease-in-out infinite}
+  .sk-title{height:30px;width:46%;margin-top:18px}
+  .sk-meta{height:18px;width:70%;margin-top:9px}
+  .sk-card{height:214px;border-radius:24px;margin-top:18px}
+  .sk-line{height:48px;margin-top:16px}
+  .loadtext{margin-top:20px;text-align:center;font-size:14px;color:var(--sub)}
   @keyframes sk{0%,100%{opacity:.55}50%{opacity:1}}
-  /* 개인별 상자 안 '부담액' 줄 — 항목 합계라 조금 진하게 */
-  .row.sum{font-weight:700}
+  @media (prefers-reduced-motion:reduce){.sk{animation:none}}
 </style>
 </head>
 <body>
@@ -213,15 +167,14 @@
     <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.3 12.8c0-2.2 1.8-3.3 1.9-3.35-1.04-1.52-2.65-1.73-3.22-1.75-1.37-.14-2.68.8-3.37.8-.7 0-1.77-.78-2.9-.76-1.5.02-2.88.87-3.65 2.2-1.55 2.7-.4 6.7 1.12 8.9.74 1.07 1.63 2.27 2.79 2.23 1.12-.05 1.54-.72 2.9-.72 1.35 0 1.73.72 2.9.7 1.2-.02 1.96-1.09 2.7-2.17.85-1.24 1.2-2.45 1.22-2.51-.03-.01-2.34-.9-2.36-3.57ZM14.1 5.9c.61-.75 1.03-1.78.92-2.82-.88.04-1.96.59-2.6 1.33-.57.66-1.07 1.72-.94 2.73.99.08 2-.5 2.62-1.24Z"/></symbol>
   </defs>
 </svg>
-<div id="app"><div class="paper loading">
-  <div class="brandrow"><svg class="ico" width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><use href="#m-a"></use></svg><span class="wordmark">딱정산</span></div>
+<div id="app"><div class="loading">
+  <div class="brandrow"><svg class="ico" width="22" height="22" viewBox="0 0 100 100" aria-hidden="true"><use href="#m-a"></use></svg><span class="wordmark">딱정산</span></div>
   <div class="sk sk-title"></div>
   <div class="sk sk-meta"></div>
-  <div class="sk sk-total"></div>
+  <div class="sk sk-card"></div>
   <div class="sk sk-line"></div>
   <div class="sk sk-line"></div>
-  <div class="sk sk-line short"></div>
-  <div class="loadtext">영수증을 불러오는 중</div>
+  <div class="loadtext">정산을 불러오는 중</div>
 </div></div>
 <script>
 const FN = 'https://fvdihfmpjmgoffxosrmj.supabase.co/functions/v1/ddak-share/';
@@ -277,7 +230,7 @@ const LANG = (() => {
 })();
 const L3 = (ko, en, ja) => (LANG === 'ko' ? ko : LANG === 'ja' ? ja : en);
 document.documentElement.lang = LANG;
-document.querySelector('.loadtext').textContent = L3('영수증을 불러오는 중', 'Loading the receipt', 'レシートを読み込み中');
+document.querySelector('.loadtext').textContent = L3('정산을 불러오는 중', 'Loading the settlement', '精算を読み込み中');
 // 정산 기준 화폐. 금액은 최소 단위 정수(달러·유로는 센트) — 앱 AppCurrency와 같은 표기.
 let CUR = 'KRW';
 let currencyDecimals = 0;
@@ -294,12 +247,12 @@ const DEC = () => currencyDecimals;
 const num = n => ((n || 0) / 10 ** DEC())
   .toLocaleString('en-US', { minimumFractionDigits: DEC(), maximumFractionDigits: DEC() });
 // 화폐 기호: [앞, 뒤]. 원 → 12,000원 / ₩12,000 / 12,000ウォン
-const unit = () => ({
+const unit = (code = CUR) => ({
   KRW: [L3('', '₩', ''), L3('원', '', 'ウォン')],
   JPY: [L3('', '¥', ''), L3('엔', '', '円')],
   USD: ['$', ''],
   EUR: ['€', ''],
-}[CUR] || [CUR + ' ', '']);
+}[code] || [code + ' ', '']);
 const won = n => {
   const [pre, post] = unit();
   return (n < 0 ? '−' : '') + pre + num(Math.abs(n || 0)) + post;
@@ -340,7 +293,7 @@ function el(tag, cls, text) {
 
 function brandRow() {
   const r = el('div', 'brandrow');
-  r.innerHTML = icon('m-a', 26);
+  r.innerHTML = icon('m-a', 22);
   r.appendChild(el('span', 'wordmark', '딱정산'));
   return r;
 }
@@ -352,7 +305,7 @@ function state(title, body, code) {
   box.appendChild(el('div', 'd', body));
   if (code) box.appendChild(el('div', 'c', code));
   app.innerHTML = '';
-  app.append(box, brandRow());
+  app.append(brandRow(), box);
 }
 
 // 카테고리 id → {name, color, icon(path), emoji}. 스냅샷이 싣고 온다(없으면 아이콘 없이).
@@ -368,8 +321,8 @@ function cico(id) {
     // innerHTML 대신 DOM으로 — 링크 내용은 남이 만든 데이터다.
     const svg = document.createElementNS(SVGNS, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('width', '12');
-    svg.setAttribute('height', '12');
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', '#14161A');
     svg.setAttribute('stroke-width', '2');
@@ -385,103 +338,163 @@ function cico(id) {
   return c;
 }
 
-// 항목 한 줄: [아이콘] 이름 · (메모) ······ 금액
-function line(title, note, amount, cls, catId) {
-  const row = el('div', 'row' + (cls ? ' ' + cls : ''));
-  const t = el('span');
-  const ic = cico(catId);
-  if (ic) t.appendChild(ic);
-  t.append(title);
-  row.appendChild(t);
-  if (note) row.appendChild(el('span', 'note', note));
-  row.appendChild(el('span', 'lead'));
-  row.appendChild(el('span', 'amt num', amount));
-  return row;
-}
-
 let colorOf = () => PERSON[0];
-function pill(name) {
-  const p = el('span', 'pill', name);
+function avatar(name) {
   const [bg, fg] = colorOf(name);
-  p.style.background = bg;
-  p.style.color = fg;
-  return p;
+  const a = el('span', 'av', [...String(name || '?')][0]);
+  a.style.background = bg;
+  a.style.color = fg;
+  a.setAttribute('aria-hidden', 'true');
+  return a;
 }
 
-/// 한 사람의 상세. 이름·금액만 보이고 항목은 눌러야 펴진다.
-function personBox(name, amountLabel, tone, fill, sub) {
-  const box = el('details', 'person');
-  box.dataset.name = name;
-  const summary = el('summary');
-  summary.appendChild(pill(name));
-  // 펴기 전에도 부담액이 보이게(2026-09-26 요청).
-  if (sub) summary.appendChild(el('span', 'psub num', sub));
-  summary.appendChild(el('span', 'amt num ' + tone, amountLabel));
-  summary.insertAdjacentHTML('beforeend', icon('i-down', 14, 'caret'));
-  box.appendChild(summary);
-  const body = el('div', 'body');
-  fill(body);
-  box.appendChild(body);
-  return box;
+/// 받침에 맞춰 조사를 고른다. 한글이 아니면 받침 없는 쪽.
+const josa = (w, a, b) => {
+  const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00;
+  return w + (c >= 0 && c < 11172 && c % 28 ? a : b);
+};
+const peopleN = n => L3(`${n}명`, n === 1 ? '1 person' : `${n} people`, `${n}人`);
+const itemsN = n => L3(`${n}건`, n === 1 ? '1 item' : `${n} items`, `${n}件`);
+
+async function copy(text, said) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(said);
+  } catch (_) {
+    // 카카오톡 같은 앱 안 브라우저는 복사를 막기도 한다 — 됐다고 거짓말하지 않는다.
+    toast(L3('복사하지 못했어요. 길게 눌러 복사해 주세요.', 'Could not copy. Long-press to copy it.', 'コピーできませんでした。長押しでコピーしてください。'));
+  }
+}
+function button(text, cls, onclick, aria) {
+  const b = el('button', 'btn' + (cls ? ' ' + cls : ''), text);
+  b.type = 'button';
+  if (aria) b.setAttribute('aria-label', aria);
+  b.onclick = onclick;
+  return b;
 }
 
-function currencyCard(t) {
-  const digits = [0, 2, 3].includes(t.decimals) ? t.decimals : 0;
-  const amount = ((t.amount || 0) / 10 ** digits)
-    .toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  const box = el('div', 'send');
-  const top = el('div', 'top');
-  top.appendChild(pill(t.fromName));
-  top.insertAdjacentHTML('beforeend', icon('i-arrow', 14, 'arrow'));
-  top.appendChild(pill(t.toName));
-  top.appendChild(el('span', 'amt num', `${t.currency} ${amount}`));
-  box.appendChild(top);
-  if (t.converted != null) {
-    const approx = el('div', 'meta', `≈ ${won(t.converted)}`);
-    approx.style.textAlign = 'right';
-    box.appendChild(approx);
+/// 계산 한 줄.
+function calc(label, amount, cls) {
+  const r = el('div', 'c' + (cls ? ' ' + cls : ''));
+  r.append(el('span', null, label), el('span', null, amount));
+  return r;
+}
+function calcHead(label, amount) {
+  const h = el('h4');
+  h.append(el('span', null, label), el('span', null, amount));
+  return h;
+}
+
+/// 한 사람의 계산: 낸 돈 − 몫 = 주고받을 돈, 그리고 낸 항목·몫이 있는 항목 전부.
+function personCalc(b, s) {
+  const box = el('div', 'calc');
+  const net = b.net || 0;
+  if (b.paid) box.appendChild(calc(L3('낸 돈', 'Paid', '支払った額'), won(b.paid)));
+  if (b.prepaid) box.appendChild(calc(L3('미리 낸 회비', 'Dues paid', '前払いの会費'), won(b.prepaid)));
+  if (b.owed !== undefined) box.appendChild(calc(L3('몫', 'Share', '負担分'), (b.paid || b.prepaid ? '−' : '') + won(b.owed)));
+  // 이미 정산한 항목·총무가 걷은 회비는 낸 돈과 몫에는 있고 주고받을 돈에는 없다 — 식이 맞게 따로 적는다.
+  const settled = b.owed === undefined ? 0 : net - ((b.paid || 0) + (b.prepaid || 0) - b.owed);
+  if (settled) box.appendChild(calc(L3('이미 정산했거나 걷은 돈', 'Already settled or collected', '精算済み・集めた分'), signed(settled)));
+  box.appendChild(calc(net > 0 ? L3('받을 돈', 'To receive', '受け取る額') : net < 0 ? L3('보낼 돈', 'To send', '送る額')
+    : L3('주고받을 돈 없음', 'Nothing to settle', '送金なし'), won(Math.abs(net)), 'sum'));
+  // 여러 명과 주고받으면 합계만으론 줄마다 적힌 금액과 이어지지 않는다.
+  const mine = (s.transfers || []).filter(t => t.fromName === b.name || t.toName === b.name);
+  if (mine.length > 1) mine.forEach(t => box.appendChild(calc(t.fromName === b.name
+    ? L3(`${t.toName}에게 보낼 돈`, `To ${t.toName}`, `${t.toName}さんへ`)
+    : L3(`${t.fromName}에게 받을 돈`, `From ${t.fromName}`, `${t.fromName}さんから`), won(t.amount), 'i')));
+  const paid = b.paidItems || [];
+  if (paid.length) {
+    box.appendChild(calcHead(L3('낸 돈', 'Paid', '支払った額'), won(b.paid)));
+    paid.forEach(i => box.appendChild(calc(i.title || NOITEM, won(i.amount), 'i')));
+  }
+  const owed = (b.items || []).filter(i => i.amount !== 0);
+  if (owed.length || b.adjust || b.rounding) {
+    box.appendChild(calcHead(L3('몫', 'Share', '負担分'), b.owed !== undefined ? won(b.owed) : ''));
+    owed.forEach(i => box.appendChild(calc(`${i.title || NOITEM} · ${paidBy(i.payerName)}`, won(i.amount), 'i')));
+    if (b.adjust) box.appendChild(calc(`${L3('개인 조정', 'Adjustment', '個別調整')} · ${b.adjust > 0 ? MORE : LESS}`, signed(b.adjust), 'i'));
+    if (b.rounding) box.appendChild(calc(`${s.rounding || L3('단위 맞추기', 'Rounding', '端数調整')} · ${b.rounding > 0 ? MORE : LESS}`, signed(b.rounding), 'i'));
   }
   return box;
 }
 
-function transferCard(t, perTransferAccount) {
-  const box = el('div', 'send');
-  const top = el('div', 'top');
-  top.appendChild(pill(t.fromName));
-  top.insertAdjacentHTML('beforeend', icon('i-arrow', 14, 'arrow'));
-  top.appendChild(pill(t.toName));
-  top.appendChild(el('span', 'amt num', won(t.amount)));
-  box.appendChild(top);
-  if (perTransferAccount && t.account) {
-    const acc = el('div', 'acc');
-    acc.appendChild(el('span', null, t.account));
-    const btn = el('button', 'copy');
-    btn.type = 'button';
-    btn.innerHTML = icon('i-copy', 11);
-    const label = el('span', null, L3('복사', 'Copy', 'コピー'));
-    btn.appendChild(label);
-    btn.onclick = () => {
-      navigator.clipboard.writeText(t.account);
-      label.textContent = L3('복사됨', 'Copied', 'コピーしました');
-      btn.classList.add('done');
-      setTimeout(() => { label.textContent = L3('복사', 'Copy', 'コピー'); btn.classList.remove('done'); }, 1200);
-    };
-    acc.appendChild(btn);
+/// 이름 줄. 누르면 계산이 펼쳐진다. [amount]는 글자나 노드.
+function personRow(name, note, amount, cls, body, btn) {
+  const row = el('div', 'p');
+  const d = el('details');
+  const sum = el('summary');
+  sum.appendChild(avatar(name));
+  const nm = el('div', 'nm');
+  const b = el('b');
+  b.appendChild(el('span', null, name));
+  if (body) b.insertAdjacentHTML('beforeend', icon('i-down', 16, 'caret'));
+  nm.appendChild(b);
+  if (note) nm.appendChild(el('small', null, note));
+  sum.appendChild(nm);
+  const a = el('div', 'amt' + (cls ? ' ' + cls : ''));
+  a.append(amount);
+  sum.appendChild(a);
+  d.appendChild(sum);
+  if (body) d.appendChild(body);
+  else { sum.style.cursor = 'default'; sum.tabIndex = -1; sum.onclick = e => e.preventDefault(); }
+  row.appendChild(d);
+  if (btn) {
+    row.appendChild(btn);
+    // 펼치면 버튼을 줄 오른쪽 위에 그대로 두려고 너비를 적어 둔다.
+    d.addEventListener('toggle', () => row.style.setProperty('--bw', btn.offsetWidth + 'px'));
+  }
+  return row;
+}
+
+function fold(title, sub, fill) {
+  const d = el('details', 'fold');
+  const s = el('summary');
+  s.append(el('b', null, title), el('span', null, sub));
+  s.insertAdjacentHTML('beforeend', icon('i-down', 16, 'caret'));
+  const body = el('div', 'in');
+  fill(body);
+  d.append(s, body);
+  return d;
+}
+
+function heading(title, hint) {
+  const h = el('div', 'h');
+  h.appendChild(el('b', null, title));
+  if (hint) h.appendChild(el('span', null, hint));
+  return h;
+}
+
+/// 받는 사람 카드. 계좌는 "은행 번호 (예금주)" 한 줄로 온다.
+function receiverCard(name, account) {
+  const box = el('section', 'to');
+  const who = el('div', 'who');
+  who.append(avatar(name), el('b', null, L3(`${name}에게 보내 주세요`, `Send to ${name}`, `${name}さんに送ってください`)));
+  box.appendChild(who);
+  const acc = el('div', 'acc');
+  if (account) {
+    const m = String(account).match(/^(.*?)\s*([0-9][0-9 -]{4,}[0-9])\s*(?:\((.*)\))?$/);
+    if (m) acc.append([m[1], m[3]].filter(Boolean).join(' · '), el('b', null, m[2]));
+    else acc.appendChild(el('b', null, account));
+    box.append(acc, button(L3('계좌 복사', 'Copy account', '口座をコピー'), 'full',
+      () => copy(m ? `${m[1]} ${m[2]}`.trim() : account, L3('계좌를 복사했어요', 'Account copied', '口座をコピーしました'))));
+  } else {
+    acc.textContent = L3(`계좌는 ${name}에게 물어봐 주세요.`, `Ask ${name} for the account number.`, `口座は${name}さんに聞いてください。`);
     box.appendChild(acc);
   }
   return box;
 }
 
-// 이름 칩 선택은 이 기기에만 남긴다(링크마다 따로).
-function loadMe() { try { return localStorage.getItem('ddak-share-me:' + token) || ''; } catch (_) { return ''; } }
-function saveMe(v) { try { v ? localStorage.setItem('ddak-share-me:' + token, v) : localStorage.removeItem('ddak-share-me:' + token); } catch (_) {} }
+const foreignMoney = t => {
+  const digits = [0, 2, 3].includes(t.decimals) ? t.decimals : 0;
+  const [pre, post] = unit(t.currency);
+  return pre + ((t.amount || 0) / 10 ** digits)
+    .toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + post;
+};
+const fromTo = t => L3(`${josa(t.fromName, '이', '가')} ${t.toName}에게`, `${t.fromName} to ${t.toName}`, `${t.fromName} → ${t.toName}`);
 
 function render(data) {
   const s = data.snapshot;
   const members = s.members || [];
   STYLES = (s.categoryStyles && typeof s.categoryStyles === 'object') ? s.categoryStyles : {};
-  // 새 앱은 계좌를 사람마다 한 번(accounts)만 싣는다. 예전 링크는 송금마다 붙어 온다.
-  const accounts = Array.isArray(s.accounts) ? s.accounts : null;
   CUR = /^[A-Z]{3}$/.test(s.currency) ? s.currency : 'KRW';
   currencyDecimals = [0, 2, 3].includes(s.currencyDecimals)
     ? s.currencyDecimals
@@ -496,232 +509,160 @@ function render(data) {
     for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) | 0;
     return PERSON[Math.abs(h) % PERSON.length];
   };
+  const expenses = s.expenses || [];
+  const transfers = s.transfers || [];
+  const byCurrency = Array.isArray(s.currencyTransfers) ? s.currencyTransfers : [];
+  const balances = s.balances || [];
+  const balanceOf = name => balances.find(b => b.name === name);
+  // 새 앱은 계좌를 사람마다 한 번(accounts)만 싣는다. 예전 링크는 송금마다 붙어 온다.
+  const accountOf = name => ((Array.isArray(s.accounts) ? s.accounts.find(a => a.name === name) : null)
+    || transfers.find(t => t.toName === name && t.account) || {}).account;
 
-  const paper = el('div', 'paper');
-  paper.appendChild(brandRow());
-  paper.appendChild(el('h1', null, s.title || untitled));
+  const page = el('main');
+  page.append(brandRow(), el('h1', null, s.title || untitled));
+  page.appendChild(el('div', 'meta', [s.date, s.groupName].filter(Boolean).join(' · ')));
+  page.appendChild(el('div', 'meta', L3(`${members.length}명이 ${won(s.total)} 썼어요`,
+    `${peopleN(members.length)} spent ${won(s.total)}`, `${members.length}人で${won(s.total)}使いました`)));
+  if (!page.children[2].textContent) page.children[2].remove();
   if (data.recalc) {
     const r = el('div', 'recalc');
     r.append(el('b', null, L3('다시 정산 중', 'Re-settling', '再精算中')),
-      L3('정산한 뒤 항목이 더 들어왔어요. 금액이 바뀔 수 있어요.',
-         'Items were added after settling. Amounts may change.',
-         '精算後に項目が追加されました。金額が変わる場合があります。'));
-    paper.appendChild(r);
-  }
-  const expenses = s.expenses || [];
-  paper.appendChild(el('div', 'meta',
-    [s.date, s.groupName,
-     L3(`${members.length}명`, members.length === 1 ? '1 person' : `${members.length} people`, `${members.length}人`),
-     L3(`${expenses.length}건`, expenses.length === 1 ? '1 item' : `${expenses.length} items`, `${expenses.length}件`)].filter(Boolean).join(' · ')));
-  // 어떻게 계산했는지 — 송금 방식과 단위 맞추기.
-  const how = [s.strategy, s.rounding].filter(Boolean).join(' · ');
-  if (how) paper.appendChild(el('div', 'meta', how));
-
-  const total = el('div', 'total');
-  total.appendChild(el('span', 'l', L3('합계', 'Total', '合計')));
-  const tr = el('span', 'r num');
-  const [pre, post] = unit();
-  if (pre) tr.appendChild(el('small', null, pre));
-  tr.append(num(s.total));
-  if (post) tr.appendChild(el('small', null, post));
-  total.appendChild(tr);
-  paper.appendChild(total);
-
-  const transfers = s.transfers || [];
-  if (transfers.length) {
-    const mc = el('div', 'mincount');
-    const n = transfers.length;
-    mc.append((s.strategy || L3('최소 송금', 'Fewest transfers', '最少の送金')) + ' · ',
-      el('b', null, L3(`${n}건`, n === 1 ? '1 transfer' : `${n} transfers`, `${n}件`)),
-      L3('이면 끝', ' and done', 'で完了'));
-    paper.appendChild(mc);
+      L3('정산한 뒤 지출이 바뀌었어요. 금액이 달라질 수 있어요.',
+         'Expenses changed after settling. Amounts may change.',
+         '精算後に支出が変わりました。金額が変わる場合があります。'));
+    page.appendChild(r);
   }
 
-  const byCurrency = Array.isArray(s.currencyTransfers) ? s.currencyTransfers : [];
-  const currencyList = el('div');
-  const paintCurrency = me => {
-    currencyList.innerHTML = '';
-    const mine = byCurrency.filter(t => !me || t.fromName === me || t.toName === me);
-    mine.forEach(t => currencyList.appendChild(currencyCard(t)));
-    if (!mine.length) currencyList.appendChild(el('div', 'empty', L3(`${me} 님은 주고받을 돈이 없습니다`, `Nothing to send or receive for ${me}`, `${me}さんの送金はありません`)));
-  };
-
-  // 보낼 돈 — 합계 바로 아래. 이름을 고르면 내 송금만 남는다.
-  let people = [];
-  if (transfers.length || byCurrency.length) {
-    paper.appendChild(el('hr'));
-    const head = el('div', 'sechead');
-    head.appendChild(el('h2', null, L3('보낼 돈', 'Transfers', '送金')));
-    const showChips = members.length > 1;
-    if (showChips) head.appendChild(el('span', 'hint', L3('내 이름 → 내 것만', 'Tap your name → only yours', '自分の名前 → 自分の分だけ')));
-    paper.appendChild(head);
-
-    const list = el('div');
-    let me = loadMe();
-    if (me && !members.includes(me)) me = '';
-    const chips = el('div', 'chips');
-    const apply = () => {
-      [...chips.children].forEach(c => c.classList.toggle('on', c.dataset.name === me));
-      list.innerHTML = '';
-      const mine = transfers.filter(t => !me || t.fromName === me || t.toName === me);
-      mine.forEach(t => list.appendChild(transferCard(t, !accounts)));
-      if (!transfers.length) list.appendChild(el('div', 'empty', L3('대표 화폐로는 주고받을 돈이 없습니다', 'Nothing to send in the main currency', '基準通貨での送金はありません')));
-      else if (!mine.length) list.appendChild(el('div', 'empty', L3(`${me} 님은 주고받을 돈이 없습니다`, `Nothing to send or receive for ${me}`, `${me}さんの送金はありません`)));
-      paintCurrency(me);
-      // 내 개인별 항목은 자동으로 펼친다.
-      people.forEach(d => (d.open = !!me && d.dataset.name === me));
-    };
-    if (showChips) {
-      ['', ...members].forEach(name => {
-        const c = el('button', 'chip', name || L3('전체', 'All', 'すべて'));
-        c.type = 'button';
-        c.dataset.name = name;
-        c.onclick = () => { me = name; saveMe(me); apply(); };
-        chips.appendChild(c);
-      });
-      paper.appendChild(chips);
-    }
-    paper.appendChild(list);
-    // 계좌 — 받는 사람마다 한 줄씩, 송금 목록과 따로.
-    if (accounts && accounts.length) {
-      const box = el('div', 'accs');
-      accounts.forEach(a => {
-        const row = el('div', 'accrow');
-        row.appendChild(pill(a.name));
-        row.appendChild(el('span', 'v', a.account));
-        const btn = el('button', 'copy');
-        btn.type = 'button';
-        btn.innerHTML = icon('i-copy', 11);
-        const label = el('span', null, L3('복사', 'Copy', 'コピー'));
-        btn.appendChild(label);
-        btn.onclick = () => {
-          navigator.clipboard.writeText(a.account);
-          label.textContent = L3('복사됨', 'Copied', 'コピーしました');
-          btn.classList.add('done');
-          setTimeout(() => { label.textContent = L3('복사', 'Copy', 'コピー'); btn.classList.remove('done'); }, 1200);
-        };
-        row.appendChild(btn);
-        box.appendChild(row);
-      });
-      const head2 = el('div', 'sechead');
-      head2.style.marginTop = '14px';
-      head2.appendChild(el('h2', null, L3('계좌', 'Bank accounts', '口座')));
-      paper.appendChild(head2);
-      paper.appendChild(box);
-    }
-    // 개인별 상자를 만든 뒤에 적용한다.
-    queueMicrotask(apply);
+  // 받는 사람마다: 계좌 → 보내는 사람들. 이름을 고르지 않아도 어디로 얼마인지 보인다.
+  const receivers = [...new Set(transfers.map(t => t.toName))]
+    .map(name => ({ name, from: transfers.filter(t => t.toName === name) }))
+    .sort((a, b) => b.from.length - a.from.length);
+  // 받는 사람이 둘이면 아래 카드를 못 보고 닫기 쉽다.
+  if (receivers.length > 1) page.appendChild(heading(L3(`받는 사람이 ${receivers.length}명이에요`, `${receivers.length} people to pay`, `受け取る人は${receivers.length}人です`),
+    receivers.map(r => r.name).join(', ')));
+  receivers.forEach((r, n) => {
+    page.append(receiverCard(r.name, accountOf(r.name)),
+      heading(L3('보내는 사람', 'Who sends', '送る人'), n ? '' : L3('이름을 누르면 계산이 보여요', 'Tap a name to see the math', '名前を押すと計算が見られます')));
+    r.from.forEach(t => {
+      // 여러 명에게 보내는 사람이 하나만 보내고 끝내지 않게.
+      const others = transfers.filter(x => x.fromName === t.fromName && x.toName !== r.name);
+      const b = balanceOf(t.fromName);
+      page.appendChild(personRow(t.fromName,
+        others.map(x => L3(`${x.toName}에게도 ${won(x.amount)}`, `Also ${won(x.amount)} to ${x.toName}`, `${x.toName}さんにも${won(x.amount)}`)).join('\n'),
+        won(t.amount), '', b && personCalc(b, s),
+        button(L3('금액 복사', 'Copy', 'コピー'), '',
+          () => copy(num(t.amount).replace(/,/g, ''), L3(`${won(t.amount)} 복사했어요`, `Copied ${won(t.amount)}`, `${won(t.amount)}をコピーしました`)),
+          L3(`${won(t.amount)} 복사`, `Copy ${won(t.amount)}`, `${won(t.amount)}をコピー`))));
+    });
+  });
+  if (!transfers.length) {
+    const none = el('section', 'to');
+    none.appendChild(el('div', 'who')).appendChild(el('b', null, byCurrency.length
+      ? L3('대표 화폐로는 주고받을 돈이 없어요', 'Nothing to send in the main currency', '基準通貨での送金はありません')
+      : L3('주고받을 돈이 없어요', 'Nothing to send or receive', '送金はありません')));
+    page.appendChild(none);
+  }
+  const how = [transfers.length ? L3(`송금 ${transfers.length}번이면 끝나요`, transfers.length === 1 ? '1 transfer and done' : `${transfers.length} transfers and done`, `送金${transfers.length}件で完了`) : '',
+    transfers.length ? s.strategy : '', s.rounding].filter(Boolean).join(' · ');
+  if (how) {
+    const m = el('div', 'meta', how);
+    m.style.cssText = 'margin-top:14px;font-size:14px';
+    page.appendChild(m);
   }
 
-  // 외화가 섞인 정산 — 결제한 화폐 그대로 따로 보낼 때의 금액. 앱의 '결제 화폐별' 결과와 같다.
-  if (byCurrency.length) {
-    paper.appendChild(el('hr'));
-    paper.appendChild(el('h2', null, L3('결제 화폐별로 보낼 때', 'Paying in each currency', '支払通貨別に送る場合')));
-    paper.appendChild(currencyList);
-  }
+  // 나머지 정보 — 접어 두되 하나도 빼지 않는다.
+  const folds = el('div', 'folds');
+  // 외화가 섞인 정산 — 결제한 화폐 그대로 따로 보낼 때의 금액. 앱의 '쓴 화폐 그대로'와 같다.
+  if (byCurrency.length) folds.appendChild(fold(L3('쓴 화폐 그대로 보낼 때', 'Paying in each currency', '使った通貨のまま送る場合'),
+    L3(`송금 ${byCurrency.length}번`, byCurrency.length === 1 ? '1 transfer' : `${byCurrency.length} transfers`, `送金${byCurrency.length}件`), body => byCurrency.forEach(t => {
+      const row = el('div', 'row');
+      const nm = el('div', 'nm');
+      nm.appendChild(el('b', null, fromTo(t)));
+      const a = el('div', 'amt', foreignMoney(t));
+      if (t.converted != null) a.appendChild(el('small', null, '≈ ' + won(t.converted)));
+      row.append(avatar(t.fromName), nm, a);
+      body.appendChild(row);
+    })));
+
+  if (balances.length) folds.appendChild(fold(L3('사람별 계산 보기', 'Each person’s math', '人ごとの計算'), peopleN(balances.length), body => {
+    balances.forEach(b => {
+      const net = b.net || 0;
+      const label = net > 0 ? L3('받을 돈 ', 'Gets ', '受け取り ') + won(net)
+        : net < 0 ? L3('보낼 돈 ', 'Sends ', '送金 ') + won(-net) : L3('없음', 'None', 'なし');
+      body.appendChild(personRow(b.name, [b.paid ? L3('낸 돈 ', 'Paid ', '支払い ') + won(b.paid) : '',
+        b.owed !== undefined ? L3('몫 ', 'Share ', '負担分 ') + won(b.owed) : ''].filter(Boolean).join('\n'),
+        label, net > 0 ? 'pos' : net < 0 ? 'neg' : 'zero', personCalc(b, s)));
+    });
+  }));
 
   // 날짜별 결제 항목
-  paper.appendChild(el('hr'));
-  paper.appendChild(el('h2', null, L3('결제 항목', 'Items', '支払い項目')));
-  const groups = {};
-  expenses.forEach(e => (groups[e.date || ''] ||= []).push(e));
-  Object.keys(groups)
-    .sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)))
-    .forEach(k => {
-      const sum = groups[k].reduce((t, e) => t + (e.amount || 0), 0);
-      const head = el('div', 'date');
-      head.appendChild(el('span', null, k || L3('날짜 없음', 'No date', '日付なし')));
-      head.appendChild(el('span', 'num', won(sum)));
-      paper.appendChild(head);
-      groups[k].forEach(e => paper.appendChild(
-        line(e.title || NOITEM,
-             `${paidBy(e.payerName)} · ${L3(`${e.count}명`, e.count === 1 ? '1 person' : `${e.count} people`, `${e.count}人`)}${e.foreign ? ' · ' + e.foreign : ''}`,
-             won(e.amount), null, e.categoryId)));
-    });
+  folds.appendChild(fold(L3('쓴 돈 모두 보기', 'All expenses', '使ったお金をすべて見る'), `${itemsN(expenses.length)} · ${won(s.total)}`, body => {
+    const groups = {};
+    expenses.forEach(e => (groups[e.date || ''] ||= []).push(e));
+    Object.keys(groups)
+      .sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)))
+      .forEach(k => {
+        const day = el('div', 'day');
+        day.append(el('span', null, k || L3('날짜 없음', 'No date', '日付なし')),
+          el('span', null, won(groups[k].reduce((t, e) => t + (e.amount || 0), 0))));
+        body.appendChild(day);
+        groups[k].forEach(e => {
+          const row = el('div', 'row');
+          const ic = cico(e.categoryId);
+          if (ic) row.appendChild(ic);
+          const nm = el('div', 'nm');
+          nm.append(el('b', null, e.title || NOITEM), el('small', null, `${paidBy(e.payerName)} · ${peopleN(e.count)}`));
+          const a = el('div', 'amt', e.foreign || won(e.amount));
+          if (e.foreign) a.appendChild(el('small', null, won(e.amount)));
+          row.append(nm, a);
+          body.appendChild(row);
+        });
+      });
+  }));
 
-  // 타입(카테고리)별 — 어디에 얼마를 썼나, 비율까지.
-  if ((s.categories || []).length) {
-    paper.appendChild(el('hr'));
-    paper.appendChild(el('h2', 'types', L3('타입별', 'By category', 'カテゴリ別')));
-    s.categories.forEach((c, i) => {
+  // 카테고리별 — 어디에 얼마를 썼나, 비율까지.
+  const cats = s.categories || [];
+  if (cats.length) folds.appendChild(fold(L3('어디에 썼는지 보기', 'By category', 'カテゴリ別'), `${cats[0].label} ${Math.round((cats[0].ratio || 0) * 100)}%`, body => {
+    cats.forEach((c, i) => {
       const box = el('div', 'cat');
       const top = el('div', 'top');
-      const lab = el('span');
       const ic = cico(c.categoryId);
-      if (ic) lab.appendChild(ic);
-      lab.append(c.label);
-      top.appendChild(lab);
-      top.appendChild(el('span', 'num', `${Math.round((c.ratio || 0) * 100)}% · ${won(c.amount)}`));
-      box.appendChild(top);
+      if (ic) top.appendChild(ic);
+      const nm = el('div', 'nm');
+      const line = el('b');
+      line.appendChild(el('span', null, c.label));
+      const a = el('em');
+      a.append(el('small', null, `${Math.round((c.ratio || 0) * 100)}%`), won(c.amount));
+      line.appendChild(a);
       const bar = el('div', 'bar');
       const fill = el('i');
       fill.style.width = `${Math.max(2, (c.ratio || 0) * 100)}%`;
       const st = STYLES[c.categoryId];
       fill.style.background = st && hexOk(st.color) ? st.color : BARS[i % BARS.length];
       bar.appendChild(fill);
-      box.appendChild(bar);
-      paper.appendChild(box);
+      nm.append(line, bar);
+      top.appendChild(nm);
+      box.appendChild(top);
+      body.appendChild(box);
     });
-  }
-
-  // 개인별 낸 돈 — 누가 얼마를 대신 결제했나. 상세는 눌러야 펴진다.
-  const payers = (s.balances || []).filter(b => (b.paidItems || []).length);
-  if (payers.length) {
-    paper.appendChild(el('hr'));
-    paper.appendChild(el('h2', 'people', L3('개인별 낸 돈', 'Paid by each', '各自が支払った額')));
-    payers.forEach(b => paper.appendChild(
-      personBox(b.name, L3('낸 돈 ', 'Paid ', '支払い ') + won(b.paid), '', body => {
-        b.paidItems.forEach(i =>
-          body.appendChild(line(i.title || NOITEM, '', won(i.amount), 'in', i.categoryId)));
-      })));
-  }
-
-  // 개인별 내는 돈 — 맨 마지막. 각자 자기 것만 펴 본다.
-  paper.appendChild(el('hr'));
-  paper.appendChild(el('h2', 'people', L3('개인별 내는 돈', 'What each pays', '各自の負担')));
-  (s.balances || []).forEach(b => {
-    const net = b.net || 0;
-    const label = net > 0 ? L3('받을 돈 ', 'Gets ', '受け取り ') + won(net)
-      : net < 0 ? L3('보낼 돈 ', 'Sends ', '送金 ') + won(-net) : L3('정산 완료', 'Settled', '精算済み');
-    const box = personBox(b.name, label, net > 0 ? 'pos' : net < 0 ? 'neg' : 'zero', body => {
-      (b.items || []).filter(i => i.amount !== 0).forEach(i =>
-        body.appendChild(line(i.title || NOITEM, paidBy(i.payerName), won(i.amount), 'in', i.categoryId)));
-      // 항목 → 조정 → 단위 → 합계(부담액) 순. 더하고 빼는 과정을 먼저 보여 준다.
-      if (b.adjust) body.appendChild(
-        line(L3('개인 조정', 'Adjustment', '個別調整'), b.adjust > 0 ? MORE : LESS, signed(b.adjust), 'in sub'));
-      if (b.rounding) body.appendChild(
-        line(s.rounding || L3('단위 맞추기', 'Rounding', '端数調整'), b.rounding > 0 ? MORE : LESS, signed(b.rounding), 'in sub'));
-      // 이 사람이 실제로 져야 할 몫. 위 항목·조정·단위를 모두 더한 값이다.
-      if (b.owed !== undefined) body.appendChild(line(L3('몫', 'Share', '負担分'), '', won(b.owed), 'in sum'));
-      if (b.paid) body.appendChild(line(L3('낸 돈', 'Paid', '支払った額'), '', minus(b.paid), 'in sub'));
-      if (b.prepaid) body.appendChild(line(L3('미리 낸 회비', 'Dues paid', '前払いの会費'), '', minus(b.prepaid), 'in sub'));
-    }, b.owed !== undefined ? L3('몫 ', 'Share ', '負担分 ') + won(b.owed) : null);
-    people.push(box);
-    paper.appendChild(box);
-  });
+  }));
+  page.appendChild(folds);
 
   const days = Math.max(0,
     Math.ceil((new Date(data.expiresAt) - Date.now()) / 86400000));
   // 홍보용처럼 아주 먼 만료일은 날수를 세는 게 무의미하다.
-  const expiry = days > 365 ? L3('만료 없음', 'No expiry', '期限なし')
-    : L3(`${days}일 뒤 만료`, days === 1 ? 'Expires in 1 day' : `Expires in ${days} days`, `${days}日後に期限切れ`);
+  const expiry = days > 365 ? L3('이 링크는 계속 열려 있어요', 'This link does not expire', 'このリンクに期限はありません')
+    : L3(`이 링크는 ${days}일 뒤에 닫혀요`, days === 1 ? 'This link closes in 1 day' : `This link closes in ${days} days`, `このリンクは${days}日後に閉じます`);
   // 앱에서 정산을 고치면 같은 링크 내용이 바뀐다. 언제 기준인지 보여 준다.
-  paper.appendChild(el('hr'));
   const foot = el('div', 'foot');
   foot.append(`${s.updatedAt ? L3(`${s.updatedAt} 기준`, `As of ${s.updatedAt}`, `${s.updatedAt}時点`) + ' · ' : ''}${expiry}`, el('br'),
     data.includeAccounts
-      ? L3('계좌는 만든 사람이 켰을 때만 담깁니다', 'Bank accounts are included only when the creator turns them on', '口座は作成者がオンにした場合のみ含まれます')
-      : L3('계좌는 링크에 담지 않았습니다', 'Bank accounts are not included in this link', '口座はこのリンクに含まれていません'));
-  paper.appendChild(foot);
-  const bc = el('div', 'barcode');
-  bc.appendChild(el('span'));
-  paper.appendChild(bc);
-  const year = (s.date || s.updatedAt || String(new Date().getFullYear())).slice(0, 4);
-  paper.appendChild(el('div', 'tag',
-    `DDAK · ${year} · #${(s.title || untitled).replace(/\s+/g, '')}`));
+      ? L3('계좌는 만든 사람이 켰을 때만 보여요', 'Bank accounts show only when the creator turns them on', '口座は作成者がオンにした場合のみ表示されます')
+      : L3('이 링크에는 계좌를 넣지 않았어요', 'Bank accounts are not included in this link', '口座はこのリンクに含まれていません'));
+  page.appendChild(foot);
 
   app.innerHTML = '';
-  app.appendChild(paper);
+  app.appendChild(page);
   const ad = adsenseBox() || houseAd(data.apps);
   if (ad) app.appendChild(ad);
   app.appendChild(promo());
@@ -736,7 +677,7 @@ function apps(rows) {
   rows = rows.filter(a => a.id !== 'ddak');
   if (!rows.length) return null;
   const box = el('div', 'apps');
-  box.appendChild(el('div', 't', L3('이런 앱도 만들고 있습니다', 'More apps we make', 'ほかにもこんなアプリを作っています')));
+  box.appendChild(el('div', 't', L3('이런 앱도 만들어요', 'More apps we make', 'ほかにもこんなアプリを作っています')));
   rows.forEach(a => {
     const row = el('div', 'app');
     const initial = () => el('div', 'no', (appName(a) || '?')[0]);
@@ -766,7 +707,7 @@ function apps(rows) {
         // 아직 그 스토어엔 없다 — 아이콘 자리는 두고 눌리면 안내만.
         const off = el('button');
         off.type = 'button';
-        off.title = L3(`${label}에는 아직 없습니다`, `Not on ${label} yet`, `${label}にはまだありません`);
+        off.title = L3(`${label}에는 아직 없어요`, `Not on ${label} yet`, `${label}にはまだありません`);
         off.setAttribute('aria-label', `${appName(a)} · ${off.title}`);
         off.innerHTML = icon(ic, 14);
         off.onclick = () => toast(`${appName(a)} · ${off.title}`);
@@ -816,26 +757,27 @@ function houseAd(rows) {
     box.appendChild(initial());
   }
   const txt = el('div', 'txt');
-  txt.appendChild(el('div', 'n', appName(a)));
+  const nm = el('div', 'n', appName(a));
+  nm.appendChild(el('i', null, L3('광고', 'Ad', '広告')));
+  txt.appendChild(nm);
   if (appTag(a)) txt.appendChild(el('div', 'g', appTag(a)));
   box.appendChild(txt);
   box.appendChild(el('span', 'go', L3('보기', 'View', '見る')));
-  box.appendChild(el('span', 'lab', 'AD'));
   return box;
 }
 
 function promo() {
   const box = el('div', 'promo');
   const head = el('div', 'head');
-  head.innerHTML = icon('m-a', 42);
+  head.innerHTML = icon('m-a', 46);
   const txt = el('div');
   txt.appendChild(el('div', 't', L3('다음 정산은 딱정산으로', 'Next time, settle up with 딱정산', '次の精算は딱정산で')));
-  txt.appendChild(el('div', 'd', L3('쓴 돈만 적으면 누가 누구에게 얼마, 계좌까지.', 'Just log what you spent — who pays whom, how much, and where.', '使ったお金を入れるだけで、誰が誰にいくら、口座まで。')));
+  txt.appendChild(el('div', 'd', L3('쓴 돈만 적으면 누가 누구에게 얼마를 보낼지 알려 줘요', 'Just log what you spent — who pays whom, how much, and where.', '使ったお金を入れるだけで、誰が誰にいくら、口座まで。')));
   head.appendChild(txt);
   box.appendChild(head);
 
   const row = el('div', 'stores');
-  [['Google Play', '', 'i-play', DDAK_PLAY], ['App Store', 'alt', 'i-apple', DDAK_APPSTORE]]
+  [['Google Play', '', 'i-play', DDAK_PLAY], ['App Store', '', 'i-apple', DDAK_APPSTORE]]
     .forEach(([name, cls, ic, href]) => {
       const link = el('a', 'store' + (cls ? ' ' + cls : ''));
       link.href = href;
@@ -854,7 +796,7 @@ const token = (location.hash || '').replace(/^#/, '').trim()
   || new URLSearchParams(location.search).get('t') || '';
 
 if (!token) {
-  state(L3('링크가 올바르지 않습니다', 'This link is not valid', 'リンクが正しくありません'),
+  state(L3('링크가 올바르지 않아요', 'This link is not valid', 'リンクが正しくありません'),
     L3('정산을 만든 사람에게 링크를 다시 받아 주세요.', 'Ask the person who made the settlement to send it again.', '精算を作った人にもう一度リンクをもらってください。'));
 } else {
   fetch(FN + encodeURIComponent(token))
@@ -862,16 +804,16 @@ if (!token) {
       const body = await r.json().catch(() => ({}));
       if (r.ok) return render(body);
       if (r.status === 410) {
-        state(L3('링크가 만료되었습니다', 'This link has expired', 'リンクの期限が切れました'),
+        state(L3('링크가 닫혔어요', 'This link has expired', 'リンクの期限が切れました'),
           L3('정산을 만든 사람에게 새 링크를 받아 주세요.', 'Ask the person who made the settlement for a new link.', '精算を作った人に新しいリンクをもらってください。'), '410');
       } else if (r.status === 404) {
-        state(L3('정산을 찾을 수 없습니다', 'Settlement not found', '精算が見つかりません'),
-          L3('링크가 취소되었거나 주소가 잘못되었습니다.', 'The link was revoked or the address is wrong.', 'リンクが取り消されたか、アドレスが間違っています。'), '404');
+        state(L3('정산을 찾을 수 없어요', 'Settlement not found', '精算が見つかりません'),
+          L3('만든 사람이 링크를 껐거나 주소가 잘못됐어요.', 'The link was revoked or the address is wrong.', 'リンクが取り消されたか、アドレスが間違っています。'), '404');
       } else {
-        state(L3('불러오지 못했습니다', 'Could not load', '読み込めませんでした'), L3('잠시 뒤 다시 열어 주세요.', 'Please try again in a moment.', 'しばらくしてからもう一度開いてください。'));
+        state(L3('불러오지 못했어요', 'Could not load', '読み込めませんでした'), L3('잠시 뒤 다시 열어 주세요.', 'Please try again in a moment.', 'しばらくしてからもう一度開いてください。'));
       }
     })
-    .catch(() => state(L3('불러오지 못했습니다', 'Could not load', '読み込めませんでした'), L3('인터넷 연결을 확인해 주세요.', 'Check your internet connection.', 'インターネット接続を確認してください。')));
+    .catch(() => state(L3('불러오지 못했어요', 'Could not load', '読み込めませんでした'), L3('인터넷 연결을 확인해 주세요.', 'Check your internet connection.', 'インターネット接続を確認してください。')));
 }
 </script>
 </body>
