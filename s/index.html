@@ -75,6 +75,7 @@
   .pos{color:var(--green)} .neg{color:var(--coral)} .zero{color:var(--sub);font-weight:600}
 
   /* 계산 */
+  .done{margin-top:13px;height:40px;display:flex;align-items:center;padding:0 13px;color:var(--sub);font-weight:600;font-size:14px;white-space:nowrap}
   .calc{background:var(--fill);border-radius:18px;padding:9px 16px 11px;margin-bottom:12px}
   .c{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:15px;line-height:1.4}
   .c>span:first-child{color:var(--sub);min-width:0;overflow-wrap:anywhere}
@@ -437,6 +438,15 @@ function personCalc(b, s) {
   return box;
 }
 
+const DONE = L3('완료', 'Done', '完了');
+/// 진짜로 주고받을 송금 — 만든 사람이 고른 방식의 것.
+const mainTransfers = s => (s.payByCurrency ? s.currencyTransfers : s.transfers) || [];
+/// 이 사람이 보내고 받을 돈이 모두 끝났나.
+const personDone = (s, name) => {
+  const own = isTwin(s, name) ? [] : mainTransfers(s).filter(t => t.fromName === name || t.toName === name);
+  return own.length > 0 && own.every(t => t.done);
+};
+
 /// 이름 줄. 누르면 계산이 펼쳐진다. [amount]는 글자나 노드.
 function personRow(name, note, amount, cls, body, btn) {
   const row = el('div', 'p');
@@ -489,9 +499,15 @@ function splitAccount(line) {
   const m = String(line).match(/^(?:(.*?\S)\s+)?([0-9][0-9-]{4,}[0-9])\s*(?:\((.*)\))?$/);
   return m && !/(^|\s)[0-9-]+$/.test(m[1] || '') ? [m[0], m[1] || '', m[2], m[3] || ''] : null;
 }
-function receiverCard(name, accounts) {
+function receiverCard(name, accounts, done) {
   const box = el('section', 'to');
   const who = el('div', 'who');
+  if (done) {
+    box.style.background = 'var(--fill)';
+    who.append(avatar(name), el('b', null, L3(`${josa(name, '은', '는')} 다 받았어요`, `${name} has been paid`, `${name}さんは受け取り済みです`)));
+    box.appendChild(who);
+    return box;
+  }
   who.append(avatar(name), el('b', null, L3(`${name}에게 보내 주세요`, `Send to ${name}`, `${name}さんに送ってください`)));
   box.appendChild(who);
   accounts.forEach(account => {
@@ -575,13 +591,14 @@ function render(data) {
       const row = el('div', 'row');
       const nm = el('div', 'nm');
       nm.appendChild(el('b', null, fromTo(t)));
-      const a = el('div', 'amt', foreignMoney(t));
-      if (t.converted != null) a.appendChild(el('small', null, '≈ ' + won(t.converted)));
+      const a = el('div', 'amt' + (t.done ? ' zero' : ''), foreignMoney(t));
+      if (t.done) a.appendChild(el('small', null, DONE));
+      else if (t.converted != null) a.appendChild(el('small', null, '≈ ' + won(t.converted)));
       row.append(avatar(t.fromName), nm, a);
       body.appendChild(row);
     });
     // 등록한 계좌는 대표 화폐를 받는 계좌다. [shown]은 이미 위에 보여 준 것.
-    const rest = allAccounts.filter(a => a.account && byCurrency.some(t => t.toName === a.name && t.currency === CUR) && !shown.has(a.name + '\n' + a.account));
+    const rest = allAccounts.filter(a => a.account && byCurrency.some(t => !t.done && t.toName === a.name && t.currency === CUR) && !shown.has(a.name + '\n' + a.account));
     [...new Set(rest.map(a => a.name))].forEach(n => body.appendChild(
       receiverCard(n, [...new Set(rest.filter(a => a.name === n).map(a => a.account))])));
   };
@@ -590,26 +607,28 @@ function render(data) {
 
   // 받는 사람마다: 계좌 → 보내는 사람들. 이름을 고르지 않아도 어디로 얼마인지 보인다.
   const receivers = [...new Set(transfers.map(t => t.toName))]
-    .map(name => ({ name, from: transfers.filter(t => t.toName === name) }))
-    .sort((a, b) => b.from.length - a.from.length);
+    .map(name => ({ name, from: transfers.filter(t => t.toName === name).sort((a, b) => !!a.done - !!b.done) }))
+    .map(r => ({ ...r, left: r.from.filter(t => !t.done).length }))
+    .sort((a, b) => b.left - a.left || b.from.length - a.from.length);
+  const waiting = receivers.filter(r => r.left);
   // 받는 사람이 둘이면 아래 카드를 못 보고 닫기 쉽다.
-  if (receivers.length > 1 && !byPay) page.appendChild(heading(L3(`받는 사람이 ${receivers.length}명이에요`, `${receivers.length} people to pay`, `受け取る人は${receivers.length}人です`),
-    receivers.map(r => r.name).join(', ')));
+  if (waiting.length > 1 && !byPay) page.appendChild(heading(L3(`받는 사람이 ${waiting.length}명이에요`, `${waiting.length} people to pay`, `受け取る人は${waiting.length}人です`),
+    waiting.map(r => r.name).join(', ')));
   if (byPay && byCurrency.length) {
     page.appendChild(heading(L3('쓴 화폐 그대로 보내 주세요', 'Pay in each currency', '使った通貨のまま送ってください')));
     fillCurrency(page, new Set());
   } else if (!byPay) receivers.forEach((r, n) => {
-    page.append(receiverCard(r.name, accountsOf(r.name)),
+    page.append(receiverCard(r.name, accountsOf(r.name), !r.left),
       heading(L3('보내는 사람', 'Who sends', '送る人'), n ? '' : L3('이름을 누르면 계산이 보여요', 'Tap a name to see the math', '名前を押すと計算が見られます')));
     r.from.forEach(t => {
       // 여러 명에게 보내는 사람이 하나만 보내고 끝내지 않게.
-      const others = isTwin(s, t.fromName) ? [] : transfers.filter(x => x.fromName === t.fromName && x.toName !== r.name);
+      const others = isTwin(s, t.fromName) ? [] : transfers.filter(x => !x.done && x.fromName === t.fromName && x.toName !== r.name);
       const b = balanceOf(t.fromName);
       page.appendChild(personRow(t.fromName,
         // 받는 사람 이름이 겹치면 이 송금이 어느 계좌로 가는지 줄마다 적는다.
         [isTwin(s, r.name) && (t.account || L3('이 사람 계좌는 없어요. 직접 물어봐 주세요.', 'No account for this one. Ask them directly.', 'この人の口座はありません。直接聞いてください。')), ...others.map(x => L3(`${x.toName}에게도 ${won(x.amount)}`, `Also ${won(x.amount)} to ${x.toName}`, `${x.toName}さんにも${won(x.amount)}`))].filter(Boolean).join('\n'),
-        won(t.amount), '', b && personCalc(b, s),
-        button(L3('금액 복사', 'Copy', 'コピー'), '',
+        won(t.amount), t.done ? 'zero' : '', b && personCalc(b, s),
+        t.done ? el('span', 'done', DONE) : button(L3('금액 복사', 'Copy', 'コピー'), '',
           () => copy(num(t.amount).replace(/,/g, ''), L3(`${won(t.amount)} 복사했어요`, `Copied ${won(t.amount)}`, `${won(t.amount)}をコピーしました`)),
           L3(`${won(t.amount)} 복사`, `Copy ${won(t.amount)}`, `${won(t.amount)}をコピー`))));
     });
@@ -621,8 +640,11 @@ function render(data) {
       : L3('주고받을 돈이 없어요', 'Nothing to send or receive', '送金はありません')));
     page.appendChild(none);
   }
-  const count = byPay ? byCurrency.length : transfers.length;
-  const how = [count ? L3(`송금 ${count}번이면 끝나요`, count === 1 ? '1 transfer and done' : `${count} transfers and done`, `送金${count}件で完了`) : '',
+  const count = mainTransfers(s).length;
+  const left = mainTransfers(s).filter(t => !t.done).length;
+  const how = [count && !left ? L3('송금이 모두 끝났어요', 'All transfers are done', '送金はすべて完了しました')
+    : left < count ? L3(`송금 ${left}번 남았어요`, `${left} ${left === 1 ? 'transfer' : 'transfers'} left`, `残りの送金は${left}件です`)
+    : count ? L3(`송금 ${count}번이면 끝나요`, count === 1 ? '1 transfer and done' : `${count} transfers and done`, `送金${count}件で完了`) : '',
     s.strategy || L3('최소 송금', 'Fewest transfers', '最少の送金'), s.rounding].filter(Boolean).join(' · ');
   if (how) {
     const m = el('div', 'meta', how);
@@ -633,9 +655,13 @@ function render(data) {
   // 나머지 정보 — 접어 두되 하나도 빼지 않는다.
   const folds = el('div', 'folds');
   // 외화가 섞인 정산 — 결제한 화폐 그대로 따로 보낼 때의 금액. 앱의 '쓴 화폐 그대로'와 같다.
+  // 일부를 이미 보냈으면 다른 방식의 금액은 맞지 않는다.
+  const started = body => left < count && body.appendChild(el('div', 'meta', L3('이미 보낸 돈이 있어요. 남은 돈은 위에 적힌 대로 보내 주세요.',
+    'Some money has already been sent. Please send the rest as shown above.', 'すでに送ったお金があります。残りは上の表示のとおりに送ってください。')));
   const times = n => L3(`송금 ${n}번`, n === 1 ? '1 transfer' : `${n} transfers`, `送金${n}件`);
   if (byPay && transfers.length) folds.appendChild(fold(L3('한 화폐로 바꿔 한 번에 보낼 때', 'Paying it all in one currency', '1つの通貨にまとめて送る場合'), times(transfers.length),
     body => {
+    started(body);
     transfers.forEach(t => {
       const row = el('div', 'row');
       const nm = el('div', 'nm');
@@ -649,6 +675,7 @@ function render(data) {
   }));
   else if (!byPay && byCurrency.length) folds.appendChild(fold(L3('쓴 화폐 그대로 보낼 때', 'Paying in each currency', '使った通貨のまま送る場合'),
     times(byCurrency.length), body => {
+    started(body);
     fillCurrency(body, new Set(receivers.flatMap(r => accountsOf(r.name).map(a => r.name + '\n' + a))));
   }));
 
@@ -658,7 +685,8 @@ function render(data) {
       const label = net > 0 ? L3('받을 돈 ', 'Gets ', '受け取り ') + won(net)
         : net < 0 ? L3('보낼 돈 ', 'Sends ', '送金 ') + won(-net) : evenOut(s, b.name) || L3('없음', 'None', 'なし');
       body.appendChild(personRow(b.name, [b.paid ? L3('낸 돈 ', 'Paid ', '支払い ') + won(b.paid) : '',
-        b.owed !== undefined ? L3('몫 ', 'Share ', '負担分 ') + won(b.owed) : ''].filter(Boolean).join('\n'),
+        b.owed !== undefined ? L3('몫 ', 'Share ', '負担分 ') + won(b.owed) : '',
+        personDone(s, b.name) ? L3('주고받기 끝났어요', 'All settled', '精算完了') : ''].filter(Boolean).join('\n'),
         label, net > 0 ? 'pos' : net < 0 ? 'neg' : 'zero', personCalc(b, s)));
     });
   }));
