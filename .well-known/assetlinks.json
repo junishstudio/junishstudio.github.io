@@ -24,5 +24,18 @@
         "8C:99:0A:25:46:77:3E:FA:EA:4D:FA:F4:81:D8:F3:07:A7:33:FF:88:17:D2:CA:6F:F4:74:58:36:1B:AE:20:CC"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.junish.galpi",
+      "sha256_cert_fingerprints": [
+        "0B:46:FB:D4:B7:02:0D:E9:24:7E:1F:45:D1:35:59:C3:41:B8:49:40:86:A6:6C:97:65:AB:B8:CE:FD:DA:9A:89",
+        "8C:99:0A:25:46:77:3E:FA:EA:4D:FA:F4:81:D8:F3:07:A7:33:FF:88:17:D2:CA:6F:F4:74:58:36:1B:AE:20:CC"
+      ]
+    }
   }
 ]

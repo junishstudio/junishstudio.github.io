@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>함께 읽기 초대 · 갈피</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F5F5F7">
+<meta property="og:title" content="갈피에서 함께 읽어요">
+<meta property="og:description" content="초대 링크를 열면 친구와 독서 모임을 만날 수 있어요.">
+<meta property="og:image" content="https://junishstudio.github.io/galpi/icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* 갈피 앱과 같은 색(lib/theme/app_theme.dart). 초대 링크가 닿는 곳 — 앱이 있으면 앱으로, 없으면 스토어로. */
+  :root{--bg:#F5F5F7;--card:#fff;--ink:#000;--sub:#6B6E78;--line:#E7E9ED;--accent:#0079B3;
+        --sans:Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans JP',system-ui,sans-serif}
+  @media (prefers-color-scheme:dark){:root{--bg:#15171C;--card:#22242B;--ink:#fff;--sub:#9AA0AB;--line:#2E3139}}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--sans);
+       -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+  main{max-width:420px;margin:0 auto;padding:40px 16px;display:flex;flex-direction:column;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 4px;font-size:16px;font-weight:600}
+  .brand img{width:44px;height:44px;border-radius:11px}
+  h1{margin:20px 4px 0;font-size:30px;font-weight:800;letter-spacing:-.04em;line-height:1.3;white-space:pre-line}
+  .lead{margin:0 4px 12px;font-size:16px;line-height:1.6;color:var(--sub)}
+  .card{background:var(--card);border-radius:22px;padding:20px}
+  .label{font-size:14px;color:var(--sub)}
+  .code{margin-top:4px;font-size:30px;font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:18px;
+       padding:8px 16px;text-decoration:none;text-align:center;font:700 16px var(--sans);cursor:pointer}
+  .main{background:var(--accent);color:#fff}
+  .soft{background:var(--line);color:var(--ink)}
+  .card .btn{margin-top:16px;min-height:48px}
+  .hint{margin:12px 4px 0;font-size:14px;line-height:1.5;color:var(--sub)}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="/galpi/icon.png" alt=""><span data-t="app"></span></div>
+  <h1 data-t="h1"></h1>
+  <p class="lead" data-t="lead" id="lead"></p>
+  <a class="btn main" id="open" data-t="open" hidden></a>
+  <p class="hint" id="hint" data-t="hint"></p>
+  <a class="btn soft" id="play" href="https://play.google.com/store/apps/details?id=com.junish.galpi&amp;referrer=utm_source%3Dinvite%26utm_campaign%3Dinvite">Google Play</a>
+  <a class="btn soft" id="ios" href="https://apps.apple.com/app/id6787864798?pt=129127072&amp;ct=invite&amp;mt=8">App Store</a>
+  <section class="card" id="card" hidden>
+    <div class="label" data-t="label"></div>
+    <div class="code" id="code"></div>
+    <button class="btn soft" id="copy" type="button" data-t="copy"></button>
+    <p class="hint" data-t="where" style="margin-left:0;margin-right:0"></p>
+  </section>
+</main>
+<script>
+  var T = {
+    ko: { title: '함께 읽기 초대 · 갈피', app: '갈피', h1: '함께 읽자는\n초대를 받았어요',
+          lead: '갈피에서 초대를 확인하고 신청해 보세요.', open: '갈피에서 열기',
+          hint: '아직 갈피가 없다면 설치하고 로그인한 뒤, 이 링크를 다시 열어 주세요.',
+          label: '초대 코드', copy: '코드 복사', copied: '복사했어요',
+          where: '링크가 열리지 않으면 갈피의 함께 읽기에서 이 코드를 넣어 주세요.',
+          none: '초대 코드가 빠진 링크예요. 보내 준 분에게 링크를 다시 받아 주세요.' },
+    en: { title: 'Read Together invite · Galpi', app: 'Galpi', h1: 'You’re invited\nto read together',
+          lead: 'Open Galpi to see the invite and send your request.', open: 'Open in Galpi',
+          hint: 'Don’t have Galpi yet? Install it, sign in, then open this link again.',
+          label: 'Invite code', copy: 'Copy code', copied: 'Copied',
+          where: 'If the link doesn’t open, enter this code under Read Together in Galpi.',
+          none: 'This link is missing its invite code. Ask the sender for a new one.' },
+    ja: { title: 'いっしょに読む 招待 · Galpi', app: 'Galpi', h1: 'いっしょに読もうと\n招待されました',
+          lead: 'Galpiで招待を確認して、申請してみましょう。', open: 'Galpiで開く',
+          hint: 'Galpiがまだない場合は、インストールしてログインしたあと、このリンクをもう一度開いてください。',
+          label: '招待コード', copy: 'コードをコピー', copied: 'コピーしました',
+          where: 'リンクが開かないときは、Galpiの「いっしょに読む」でこのコードを入力してください。',
+          none: '招待コードのないリンクです。送ってくれた人にもう一度リンクをもらってください。' },
+    es: { title: 'Invitación para leer juntos · Galpi', app: 'Galpi', h1: 'Te han invitado\na leer juntos',
+          lead: 'Abre Galpi para ver la invitación y enviar tu solicitud.', open: 'Abrir en Galpi',
+          hint: '¿Aún no tienes Galpi? Instálala, inicia sesión y vuelve a abrir este enlace.',
+          label: 'Código de invitación', copy: 'Copiar código', copied: 'Copiado',
+          where: 'Si el enlace no se abre, escribe este código en Leer juntos, dentro de Galpi.',
+          none: 'A este enlace le falta el código. Pide uno nuevo a quien te lo envió.' }
+  };
+  var lang = (navigator.language || 'ko').slice(0, 2).toLowerCase();
+  if (!T[lang]) lang = 'en';
+  var t = T[lang], $ = function (id) { return document.getElementById(id); };
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t[e.dataset.t]; });
+  // 앱이 만든 코드는 8자리 대문자·숫자. 다른 값은 화면에 찍지 않는다.
+  var raw = (new URLSearchParams(location.search).get('c') || '').trim().toUpperCase();
+  if (/^[A-Z0-9]{8}$/.test(raw)) {
+    $('open').href = 'com.junish.galpi://join?c=' + raw;
+    $('open').hidden = $('card').hidden = false;
+    $('code').textContent = raw.slice(0, 4) + ' ' + raw.slice(4);
+    $('copy').onclick = function () {
+      navigator.clipboard.writeText(raw).then(function () { $('copy').textContent = t.copied; }, function () {
+        getSelection().selectAllChildren($('code')); // 복사가 막힌 브라우저 — 골라 두기만 한다
+      });
+    };
+  } else {
+    $('lead').textContent = t.none;
+    $('hint').hidden = true;
+  }
+  var ua = navigator.userAgent;
+  if (/Android/i.test(ua)) $('ios').hidden = true;
+  else if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) $('play').hidden = true;
+</script>
+</body>
+</html>
