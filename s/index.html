@@ -58,13 +58,17 @@
   .p{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--hair)}
   .p>details{flex:1;min-width:0}
   .p>details>summary{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 0}
+  /* 이름은 자르지 않는다 — 자리가 모자라면 금액이 아랫줄로 내려간다. */
+  .p>details>summary{flex-wrap:wrap}
+  .p>details>summary .nm{flex:1 0 84px;width:0}
+  .p>details>summary .amt{margin-left:auto}
   .p>.btn{margin-top:13px}
   .p:has(details[open]){display:block;position:relative}
   .p:has(details[open])>.btn{position:absolute;top:0;right:0}
   .p:has(details[open]):has(>.btn)>details>summary{padding-right:calc(var(--bw,82px) + 10px)}
   .nm{flex:1;min-width:0;overflow-wrap:anywhere}
   .nm b{display:flex;align-items:center;gap:3px;font-size:16px;font-weight:600}
-  .nm b>span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.3}
+  .nm b>span{line-height:1.3}
   .nm small{display:block;white-space:pre-line;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--sub)}
   .amt{font-size:16.5px;font-weight:700;white-space:nowrap;text-align:right}
   .amt small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--sub)}
@@ -397,7 +401,7 @@ function calcHead(label, amount) {
 const isTwin = (s, name) => (s.members || []).filter(m => m === name).length > 1;
 
 /// 총무·결제자 방식이면 보내고 받는 금액이 같아 합이 0인 사람도 송금은 해야 한다.
-const evenOut = (s, name) => (s.transfers || []).some(t => t.fromName === name || t.toName === name)
+const evenOut = (s, name) => !isTwin(s, name) && (s.transfers || []).some(t => t.fromName === name || t.toName === name)
   ? L3('보내고 받는 돈이 같아요', 'Sends what they get', '送る額と受け取る額が同じ') : '';
 
 /// 한 사람의 계산: 낸 돈 − 몫 = 주고받을 돈, 그리고 낸 항목·몫이 있는 항목 전부.
