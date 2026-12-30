@@ -483,14 +483,12 @@ function heading(title, hint) {
   return h;
 }
 
-/// 받는 사람 카드. 계좌는 "은행 번호 (예금주)" 한 줄로 온다. [twin]이면 같은 이름이 둘이라 계좌를 다 보여 준다.
-function receiverCard(name, accounts, twin) {
+/// 받는 사람 카드. 계좌는 "은행 번호 (예금주)" 한 줄로 온다.
+function receiverCard(name, accounts) {
   const box = el('section', 'to');
   const who = el('div', 'who');
   who.append(avatar(name), el('b', null, L3(`${name}에게 보내 주세요`, `Send to ${name}`, `${name}さんに送ってください`)));
   box.appendChild(who);
-  if (twin) box.appendChild(el('div', 'acc', L3('이름이 같은 사람이 있어요. 받을 사람을 확인하고 보내 주세요.',
-    'Two people share this name. Check who should get it before sending.', '同じ名前の人がいます。受け取る人を確認してから送ってください。')));
   accounts.forEach(account => {
     const acc = el('div', 'acc');
     const m = String(account).match(/^(.*?)\s*([0-9][0-9 -]{4,}[0-9])\s*(?:\((.*)\))?$/);
@@ -558,6 +556,14 @@ function render(data) {
     page.appendChild(r);
   }
 
+  const twins = [...new Set(members.filter(m => isTwin(s, m)))].join(', ');
+  if (twins) {
+    const w = el('div', 'recalc');
+    w.append(el('b', null, L3(`이름이 같은 사람이 있어요: ${twins}`, `People with the same name: ${twins}`, `同じ名前の人がいます：${twins}`)),
+      L3('누구의 금액과 계좌인지 확인하고 보내 주세요.', 'Check whose amount and account it is before sending.', '誰の金額と口座か確認してから送ってください。'));
+    page.appendChild(w);
+  }
+
   // 받는 사람마다: 계좌 → 보내는 사람들. 이름을 고르지 않아도 어디로 얼마인지 보인다.
   const receivers = [...new Set(transfers.map(t => t.toName))]
     .map(name => ({ name, from: transfers.filter(t => t.toName === name) }))
@@ -566,7 +572,7 @@ function render(data) {
   if (receivers.length > 1) page.appendChild(heading(L3(`받는 사람이 ${receivers.length}명이에요`, `${receivers.length} people to pay`, `受け取る人は${receivers.length}人です`),
     receivers.map(r => r.name).join(', ')));
   receivers.forEach((r, n) => {
-    page.append(receiverCard(r.name, accountsOf(r.name), isTwin(s, r.name)),
+    page.append(receiverCard(r.name, accountsOf(r.name)),
       heading(L3('보내는 사람', 'Who sends', '送る人'), n ? '' : L3('이름을 누르면 계산이 보여요', 'Tap a name to see the math', '名前を押すと計算が見られます')));
     r.from.forEach(t => {
       // 여러 명에게 보내는 사람이 하나만 보내고 끝내지 않게.
@@ -611,10 +617,10 @@ function render(data) {
       body.appendChild(row);
     });
     // 화폐별로 보낼 때만 받는 사람의 계좌는 위 카드에 없다.
-    const shown = new Set(receivers.flatMap(r => accountsOf(r.name)));
-    const rest = allAccounts.filter(a => a.account && !shown.has(a.account));
+    const shown = new Set(receivers.flatMap(r => accountsOf(r.name).map(a => r.name + '\n' + a)));
+    const rest = allAccounts.filter(a => a.account && !shown.has(a.name + '\n' + a.account));
     [...new Set(rest.map(a => a.name))].forEach(n => body.appendChild(
-      receiverCard(n, [...new Set(rest.filter(a => a.name === n).map(a => a.account))], isTwin(s, n))));
+      receiverCard(n, [...new Set(rest.filter(a => a.name === n).map(a => a.account))])));
   }));
 
   if (balances.length) folds.appendChild(fold(L3('사람별 계산 보기', 'Each person’s math', '人ごとの計算'), peopleN(balances.length), body => {
