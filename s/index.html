@@ -401,8 +401,8 @@ function calcHead(label, amount) {
 const isTwin = (s, name) => (s.members || []).filter(m => m === name).length > 1;
 
 /// 총무·결제자 방식이면 보내고 받는 금액이 같아 합이 0인 사람도 송금은 해야 한다.
-const evenOut = (s, name) => s.payByCurrency || !(s.transfers || []).some(t => t.fromName === name || t.toName === name) ? ''
-  : isTwin(s, name) ? L3('위 송금을 확인해 주세요', 'See the transfers above', '上の送金を確認してください')
+const evenOut = (s, name) => !((s.payByCurrency ? s.currencyTransfers : s.transfers) || []).some(t => t.fromName === name || t.toName === name) ? ''
+  : s.payByCurrency || isTwin(s, name) ? L3('위 송금을 확인해 주세요', 'See the transfers above', '上の送金を確認してください')
   : L3('보내고 받는 돈이 같아요', 'Sends what they get', '送る額と受け取る額が同じ');
 
 /// 한 사람의 계산: 낸 돈 − 몫 = 주고받을 돈, 그리고 낸 항목·몫이 있는 항목 전부.
@@ -617,7 +617,7 @@ function render(data) {
   if (byPay ? !byCurrency.length : !transfers.length) {
     const none = el('section', 'to');
     none.appendChild(el('div', 'who')).appendChild(el('b', null, byCurrency.length && !byPay
-      ? L3('대표 화폐로는 주고받을 돈이 없어요', 'Nothing to send in the main currency', '基準通貨での送金はありません')
+      ? L3('한 화폐로 바꾸면 주고받을 돈이 없어요', 'Nothing to send once it’s in one currency', '1つの通貨に換算すると送金はありません')
       : L3('주고받을 돈이 없어요', 'Nothing to send or receive', '送金はありません')));
     page.appendChild(none);
   }
@@ -714,8 +714,6 @@ function render(data) {
       body.appendChild(box);
     });
   }));
-  // 대표 화폐로 보낼 게 없으면 화폐별 송금이 볼 내용의 전부다.
-  if (!transfers.length && byCurrency.length && !byPay) folds.firstChild.open = true;
   page.appendChild(folds);
 
   const days = Math.max(0,
