@@ -486,7 +486,7 @@ function heading(title, hint) {
 /// 받는 사람 카드. 계좌는 "은행 번호 (예금주)" 한 줄로 온다.
 /// 번호 앞이 'N26'처럼 숫자로 끝나는 은행이면 나누고, 번호가 띄어쓰기로 끊겨 있으면('123 456') 나누지 않고 그대로 보여 준다.
 function splitAccount(line) {
-  const m = String(line).match(/^(?:(.*\S)\s+)?([0-9][0-9-]{4,}[0-9])\s*(?:\((.*)\))?$/);
+  const m = String(line).match(/^(?:(.*?\S)\s+)?([0-9][0-9-]{4,}[0-9])\s*(?:\((.*)\))?$/);
   return m && !/(^|\s)[0-9-]+$/.test(m[1] || '') ? [m[0], m[1] || '', m[2], m[3] || ''] : null;
 }
 function receiverCard(name, accounts) {
