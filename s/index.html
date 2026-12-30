@@ -557,10 +557,11 @@ function render(data) {
       heading(L3('보내는 사람', 'Who sends', '送る人'), n ? '' : L3('이름을 누르면 계산이 보여요', 'Tap a name to see the math', '名前を押すと計算が見られます')));
     r.from.forEach(t => {
       // 여러 명에게 보내는 사람이 하나만 보내고 끝내지 않게.
-      const others = transfers.filter(x => x.fromName === t.fromName && x.toName !== r.name);
+      const others = isTwin(s, t.fromName) ? [] : transfers.filter(x => x.fromName === t.fromName && x.toName !== r.name);
       const b = balanceOf(t.fromName);
       page.appendChild(personRow(t.fromName,
-        others.map(x => L3(`${x.toName}에게도 ${won(x.amount)}`, `Also ${won(x.amount)} to ${x.toName}`, `${x.toName}さんにも${won(x.amount)}`)).join('\n'),
+        // 받는 사람 이름이 겹치면 이 송금이 어느 계좌로 가는지 줄마다 적는다.
+        [isTwin(s, r.name) && t.account, ...others.map(x => L3(`${x.toName}에게도 ${won(x.amount)}`, `Also ${won(x.amount)} to ${x.toName}`, `${x.toName}さんにも${won(x.amount)}`))].filter(Boolean).join('\n'),
         won(t.amount), '', b && personCalc(b, s),
         button(L3('금액 복사', 'Copy', 'コピー'), '',
           () => copy(num(t.amount).replace(/,/g, ''), L3(`${won(t.amount)} 복사했어요`, `Copied ${won(t.amount)}`, `${won(t.amount)}をコピーしました`)),
