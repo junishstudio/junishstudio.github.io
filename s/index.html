@@ -401,8 +401,9 @@ function calcHead(label, amount) {
 const isTwin = (s, name) => (s.members || []).filter(m => m === name).length > 1;
 
 /// 총무·결제자 방식이면 보내고 받는 금액이 같아 합이 0인 사람도 송금은 해야 한다.
-const evenOut = (s, name) => !isTwin(s, name) && (s.transfers || []).some(t => t.fromName === name || t.toName === name)
-  ? L3('보내고 받는 돈이 같아요', 'Sends what they get', '送る額と受け取る額が同じ') : '';
+const evenOut = (s, name) => !(s.transfers || []).some(t => t.fromName === name || t.toName === name) ? ''
+  : isTwin(s, name) ? L3('위 송금을 확인해 주세요', 'See the transfers above', '上の送金を確認してください')
+  : L3('보내고 받는 돈이 같아요', 'Sends what they get', '送る額と受け取る額が同じ');
 
 /// 한 사람의 계산: 낸 돈 − 몫 = 주고받을 돈, 그리고 낸 항목·몫이 있는 항목 전부.
 function personCalc(b, s) {
@@ -410,9 +411,9 @@ function personCalc(b, s) {
   const net = b.net || 0;
   if (b.paid) box.appendChild(calc(L3('낸 돈', 'Paid', '支払った額'), won(b.paid)));
   if (b.prepaid) box.appendChild(calc(L3('미리 낸 회비', 'Dues paid', '前払いの会費'), won(b.prepaid)));
-  if (b.owed !== undefined) box.appendChild(calc(L3('몫', 'Share', '負担分'), (b.paid || b.prepaid ? '−' : '') + won(b.owed)));
   // 이미 정산한 항목·총무가 걷은 회비는 낸 돈과 몫에는 있고 주고받을 돈에는 없다 — 식이 맞게 따로 적는다.
   const settled = b.owed === undefined ? 0 : net - ((b.paid || 0) + (b.prepaid || 0) - b.owed);
+  if (b.owed !== undefined) box.appendChild(calc(L3('몫', 'Share', '負担分'), (b.paid || b.prepaid || settled ? '−' : '') + won(b.owed)));
   if (settled) box.appendChild(calc(L3('이미 정산했거나 걷은 돈', 'Already settled or collected', '精算済み・集めた分'), signed(settled)));
   box.appendChild(calc(net > 0 ? L3('받을 돈', 'To receive', '受け取る額') : net < 0 ? L3('보낼 돈', 'To send', '送る額')
     : evenOut(s, b.name) || L3('주고받을 돈 없음', 'Nothing to settle', '送金なし'), won(Math.abs(net)), 'sum'));
@@ -536,7 +537,11 @@ function render(data) {
   const balanceOf = name => isTwin(s, name) ? null : balances.find(b => b.name === name);
   // 새 앱은 계좌를 사람마다 한 번(accounts)만 싣는다. 예전 링크는 송금마다 붙어 온다.
   const allAccounts = Array.isArray(s.accounts) ? s.accounts : transfers.map(t => ({ name: t.toName, account: t.account }));
-  const accountsOf = name => [...new Set(allAccounts.filter(a => a.name === name && a.account).map(a => a.account))];
+  // 송금마다 붙은 계좌가 가장 정확하다 — 이름이 같은 다른 사람의 계좌가 섞이지 않는다.
+  const accountsOf = name => {
+    const own = transfers.filter(t => t.toName === name && t.account).map(t => t.account);
+    return [...new Set(own.length || isTwin(s, name) ? own : allAccounts.filter(a => a.name === name && a.account).map(a => a.account))];
+  };
 
   const page = el('main');
   page.append(brandRow(), el('h1', null, s.title || untitled));
@@ -606,8 +611,10 @@ function render(data) {
       body.appendChild(row);
     });
     // 화폐별로 보낼 때만 받는 사람의 계좌는 위 카드에 없다.
-    [...new Set(allAccounts.map(a => a.name))].filter(n => accountsOf(n).length && !receivers.some(r => r.name === n))
-      .forEach(n => body.appendChild(receiverCard(n, accountsOf(n), isTwin(s, n))));
+    const shown = new Set(receivers.flatMap(r => accountsOf(r.name)));
+    const rest = allAccounts.filter(a => a.account && !shown.has(a.account));
+    [...new Set(rest.map(a => a.name))].forEach(n => body.appendChild(
+      receiverCard(n, [...new Set(rest.filter(a => a.name === n).map(a => a.account))], isTwin(s, n))));
   }));
 
   if (balances.length) folds.appendChild(fold(L3('사람별 계산 보기', 'Each person’s math', '人ごとの計算'), peopleN(balances.length), body => {
