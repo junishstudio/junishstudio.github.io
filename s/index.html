@@ -623,7 +623,8 @@ function render(data) {
     .sort((a, b) => b.left - a.left || b.from.length - a.from.length);
   const waiting = receivers.filter(r => r.left);
   // 받는 사람이 둘이면 아래 카드를 못 보고 닫기 쉽다.
-  if (waiting.length > 1 && !byPay) page.appendChild(heading(L3(`받는 사람이 ${waiting.length}명이에요`, `${waiting.length} people to pay`, `受け取る人は${waiting.length}人です`),
+  // 이름이 같은 사람이 있으면 받는 사람이 몇 명인지 알 수 없어 이름만 적는다.
+  if (waiting.length > 1 && !byPay) page.appendChild(heading(waiting.some(r => isTwin(s, r.name)) ? L3('받는 사람이 여러 명이에요', 'Several people to pay', '受け取る人が複数います') : L3(`받는 사람이 ${waiting.length}명이에요`, `${waiting.length} people to pay`, `受け取る人は${waiting.length}人です`),
     waiting.map(r => r.name).join(', ')));
   if (byPay && byCurrency.length) {
     page.appendChild(heading(byCurrency.every(t => t.done) ? L3('쓴 화폐 그대로 다 보냈어요', 'All sent in each currency', '使った通貨のまま送金済みです') : L3('쓴 화폐 그대로 보내 주세요', 'Pay in each currency', '使った通貨のまま送ってください')));
@@ -700,7 +701,7 @@ function render(data) {
       // 이름이 같은 다른 사람의 완료를 주고받을 돈이 없는 사람에게 붙이지 않는다.
       const started = personStarted(s, b.name) && !(isTwin(s, b.name) && !net && !byPay);
       // 일부라도 보냈으면 원래 금액 대신 지금 남은 금액을, 받고 보낼 돈이 다 있으면 둘 다 적는다.
-      const label = started && personDone(s, b.name) ? DONE : started || (gets && sends)
+      const label = started && personDone(s, b.name) && !(byPay && isTwin(s, b.name)) ? DONE : started || (gets && sends)
         ? [gets ? (started ? L3('남은 받을 돈 ', 'Still gets ', '残りの受け取り ') : L3('받을 돈 ', 'Gets ', '受け取り ')) + won(gets) : '',
           sends ? (started ? L3('남은 보낼 돈 ', 'Still sends ', '残りの送金 ') : L3('보낼 돈 ', 'Sends ', '送金 ')) + won(sends) : '',
         ].filter(Boolean).join('\n') || L3('위 송금을 확인해 주세요', 'See the transfers above', '上の送金を確認してください')
