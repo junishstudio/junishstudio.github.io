@@ -563,7 +563,7 @@ function render(data) {
   const balances = s.balances || [];
   const balanceOf = name => isTwin(s, name) ? null : balances.find(b => b.name === name);
   // 새 앱은 계좌를 사람마다 한 번(accounts)만 싣는다. 예전 링크는 송금마다 붙어 온다.
-  const allAccounts = Array.isArray(s.accounts) ? s.accounts : transfers.map(t => ({ name: t.toName, account: t.account }));
+  const allAccounts = Array.isArray(s.accounts) ? s.accounts : transfers.filter(t => !t.done).map(t => ({ name: t.toName, account: t.account }));
   // 송금마다 붙은 계좌가 가장 정확하다 — 이름이 같은 다른 사람의 계좌가 섞이지 않는다.
   const accountsOf = name => {
     const own = transfers.filter(t => !t.done && t.toName === name && t.account).map(t => t.account);
@@ -606,7 +606,9 @@ function render(data) {
       body.appendChild(row);
     });
     // 등록한 계좌는 대표 화폐를 받는 계좌다. [shown]은 이미 위에 보여 준 것.
-    const rest = !byPay && mainTransfers(s).some(t => t.done) ? [] : allAccounts.filter(a => a.account && byCurrency.some(t => !t.done && t.toName === a.name && t.currency === CUR) && !shown.has(a.name + '\n' + a.account));
+    const rest = !byPay && mainTransfers(s).some(t => t.done) ? [] : allAccounts.filter(a => a.account
+      // 이름이 같은 사람 중 하나만 끝났으면 어느 계좌가 남은 것인지 모른다.
+      && !(isTwin(s, a.name) && byCurrency.some(t => t.done && t.toName === a.name)) && byCurrency.some(t => !t.done && t.toName === a.name && t.currency === CUR) && !shown.has(a.name + '\n' + a.account));
     [...new Set(rest.map(a => a.name))].forEach(n => body.appendChild(
       receiverCard(n, [...new Set(rest.filter(a => a.name === n).map(a => a.account))])));
   };
@@ -675,11 +677,13 @@ function render(data) {
       const row = el('div', 'row');
       const nm = el('div', 'nm');
       nm.appendChild(el('b', null, fromTo(t)));
-      row.append(avatar(t.fromName), nm, el('div', 'amt', won(t.amount)));
+      const a = el('div', 'amt' + (t.done ? ' zero' : ''), won(t.amount));
+      if (t.done) a.appendChild(el('small', null, DONE));
+      row.append(avatar(t.fromName), nm, a);
       body.appendChild(row);
     });
     // 이렇게 보낼 때만 받는 사람의 계좌는 위에 없다.
-    if (left === count) receivers.filter(r => accountsOf(r.name).length && !byCurrency.some(t => t.toName === r.name && t.currency === CUR))
+    if (left === count) receivers.filter(r => r.left && accountsOf(r.name).length && !byCurrency.some(t => t.toName === r.name && t.currency === CUR))
       .forEach(r => body.appendChild(receiverCard(r.name, accountsOf(r.name))));
   }));
   else if (!byPay && byCurrency.length) folds.appendChild(fold(L3('쓴 화폐 그대로 보낼 때', 'Paying in each currency', '使った通貨のまま送る場合'),
