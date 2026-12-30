@@ -484,6 +484,11 @@ function heading(title, hint) {
 }
 
 /// 받는 사람 카드. 계좌는 "은행 번호 (예금주)" 한 줄로 온다.
+/// 번호 앞이 'N26'처럼 숫자로 끝나는 은행이면 나누고, 번호가 띄어쓰기로 끊겨 있으면('123 456') 나누지 않고 그대로 보여 준다.
+function splitAccount(line) {
+  const m = String(line).match(/^(?:(.*\S)\s+)?([0-9][0-9-]{4,}[0-9])\s*(?:\((.*)\))?$/);
+  return m && !/(^|\s)[0-9-]+$/.test(m[1] || '') ? [m[0], m[1] || '', m[2], m[3] || ''] : null;
+}
 function receiverCard(name, accounts) {
   const box = el('section', 'to');
   const who = el('div', 'who');
@@ -491,7 +496,7 @@ function receiverCard(name, accounts) {
   box.appendChild(who);
   accounts.forEach(account => {
     const acc = el('div', 'acc');
-    const m = String(account).match(/^(.*?)\s*([0-9][0-9 -]{4,}[0-9])\s*(?:\((.*)\))?$/);
+    const m = splitAccount(account);
     if (m) acc.append([m[1], m[3]].filter(Boolean).join(' · '), el('b', null, m[2]));
     else acc.appendChild(el('b', null, account));
     box.append(acc, button(L3('계좌 복사', 'Copy account', '口座をコピー'), 'full',
@@ -595,7 +600,7 @@ function render(data) {
     page.appendChild(none);
   }
   const how = [transfers.length ? L3(`송금 ${transfers.length}번이면 끝나요`, transfers.length === 1 ? '1 transfer and done' : `${transfers.length} transfers and done`, `送金${transfers.length}件で完了`) : '',
-    s.strategy, s.rounding].filter(Boolean).join(' · ');
+    s.strategy || L3('최소 송금', 'Fewest transfers', '最少の送金'), s.rounding].filter(Boolean).join(' · ');
   if (how) {
     const m = el('div', 'meta', how);
     m.style.cssText = 'margin-top:14px;font-size:14px';
