@@ -421,7 +421,7 @@ function personCalc(b, s) {
     : net > 0 ? L3('받을 돈', 'To receive', '受け取る額') : net < 0 ? L3('보낼 돈', 'To send', '送る額')
     : evenOut(s, b.name) || L3('주고받을 돈 없음', 'Nothing to settle', '送金なし'), won(Math.abs(net)), 'sum'));
   // 여러 명과 주고받으면 합계만으론 줄마다 적힌 금액과 이어지지 않는다.
-  const mine = s.payByCurrency ? [] : ownOf(s, b.name);
+  const mine = s.payByCurrency || isTwin(s, b.name) ? [] : ownOf(s, b.name);
   if (mine.length > 1 || started) mine.forEach(t => box.appendChild(calc((t.fromName === b.name
     ? t.done ? L3(`${t.toName}에게 보냄`, `Sent to ${t.toName}`, `${t.toName}さんへ送金済み`) : L3(`${t.toName}에게 보낼 돈`, `To ${t.toName}`, `${t.toName}さんへ`)
     : t.done ? L3(`${t.fromName}에게 받음`, `Received from ${t.fromName}`, `${t.fromName}さんから受取済み`) : L3(`${t.fromName}에게 받을 돈`, `From ${t.fromName}`, `${t.fromName}さんから`)), won(t.amount), 'i')));
@@ -444,12 +444,16 @@ const DONE = L3('완료', 'Done', '完了');
 /// 진짜로 주고받을 송금 — 만든 사람이 고른 방식의 것.
 const mainTransfers = s => (s.payByCurrency ? s.currencyTransfers : s.transfers) || [];
 /// 이 사람이 보내고 받을 돈이 모두 끝났나.
-const ownOf = (s, name) => isTwin(s, name) ? [] : mainTransfers(s).filter(t => t.fromName === name || t.toName === name);
+const ownOf = (s, name) => mainTransfers(s).filter(t => t.fromName === name || t.toName === name);
 const personDone = (s, name) => ownOf(s, name).length > 0 && ownOf(s, name).every(t => t.done);
 /// 일부라도 끝난 사람은 계산의 '보낼 돈'이 지금 보낼 돈이 아니다.
 const personStarted = (s, name) => ownOf(s, name).some(t => t.done);
-/// 대표 화폐로 아직 보낼 돈(-)·받을 돈(+).
-const leftOf = (s, name) => ownOf(s, name).filter(t => !t.done).reduce((n, t) => n + (t.toName === name ? t.amount : -t.amount), 0);
+/// 대표 화폐로 아직 보낼 돈(-)·받을 돈(+). 둘 다 남았거나 누구 것인지 모르면 0 — 합쳐 적으면 틀린 금액이 된다.
+const leftOf = (s, name) => {
+  const open = isTwin(s, name) ? [] : ownOf(s, name).filter(t => !t.done);
+  const gets = open.filter(t => t.toName === name).length;
+  return gets && gets < open.length ? 0 : open.reduce((n, t) => n + (gets ? t.amount : -t.amount), 0);
+};
 
 /// 이름 줄. 누르면 계산이 펼쳐진다. [amount]는 글자나 노드.
 function personRow(name, note, amount, cls, body, btn) {
@@ -562,7 +566,7 @@ function render(data) {
   const allAccounts = Array.isArray(s.accounts) ? s.accounts : transfers.map(t => ({ name: t.toName, account: t.account }));
   // 송금마다 붙은 계좌가 가장 정확하다 — 이름이 같은 다른 사람의 계좌가 섞이지 않는다.
   const accountsOf = name => {
-    const own = transfers.filter(t => t.toName === name && t.account).map(t => t.account);
+    const own = transfers.filter(t => !t.done && t.toName === name && t.account).map(t => t.account);
     return [...new Set(own.length || isTwin(s, name) ? own : allAccounts.filter(a => a.name === name && a.account).map(a => a.account))];
   };
 
