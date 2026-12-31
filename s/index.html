@@ -5,54 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정산 · 딱정산</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#D9F26A">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7554737322558391" crossorigin="anonymous"></script>
 <meta property="og:title" content="정산 내역 · 딱정산">
 <meta property="og:image" content="https://junishstudio.github.io/s/og.png">
 <meta property="og:description" content="누가 무엇을 얼마 썼고, 각자 얼마를 내는지.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-  /* 가안(2026-12-30) — 앱 새 정산 화면과 같은 모양. 받는 사람 계좌 → 각자 보낼 돈 → 나머지는 접어 둔다. */
-  :root{--ink:#14161A;--lime:#D9F26A;--green:#1F7A57;--coral:#C2411F;--sub:#5F656C;--muted:#8B9197;
-        --hair:#E9E9E6;--line:#DFE0DB;--fill:#F3F4F1;
+  /* 앱과 같은 모양(2026-12-31) — 라임 머리판 + 흰 시트, 연회색 카드, 먹색 알약 버튼. 받는 사람 계좌 → 각자 보낼 돈 → 나머지는 접어 둔다. */
+  :root{--ink:#14161A;--lime:#D9F26A;--green:#1F7A57;--coral:#C2411F;--sub:#5F656C;--muted:#8A8F96;
+        --hair:#E6E7E3;--line:#DFE0DB;--fill:#F3F4F1;--wash:#F1FAD0;
         --sans:Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Hiragino Sans',system-ui,sans-serif}
   *{box-sizing:border-box}
-  body{margin:0;background:#fff;color:var(--ink);padding:14px 20px 40px;font-family:var(--sans);
+  body{margin:0;background:#fff;color:var(--ink);font-family:var(--sans);
        word-break:keep-all;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
   button{font-family:inherit;color:inherit}
-  #app{max-width:480px;margin:0 auto}
+  .wrap{max-width:480px;margin:0 auto;padding:0 20px}
+  .band{background:var(--lime);padding:14px 0 42px}
+  .sheet{background:#fff;border-radius:24px 24px 0 0;margin-top:-18px;padding:20px 0 40px}
+  .sheet>.wrap>:first-child{margin-top:0}
   .ico{display:block;flex:none}
 
   .brandrow{display:flex;align-items:center;gap:7px;height:32px}
   .wordmark{font-size:14px;font-weight:700}
-  h1{margin:16px 0 0;font-size:26px;line-height:1.25;letter-spacing:-.02em;font-weight:800;overflow-wrap:anywhere}
+  h1{margin:4px 0 0;font-size:30px;line-height:1.25;letter-spacing:-.04em;font-weight:900;overflow-wrap:anywhere}
+  .when{margin-top:18px;font-size:15px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+  .total{margin-top:16px;font-size:14px;font-weight:600}
+  .total b{display:block;margin-top:3px;font-size:40px;line-height:1.1;letter-spacing:-.03em;font-weight:900;overflow-wrap:anywhere}
+  .total b.long{font-size:30px}
+  .total b small{font-size:18px;font-weight:800;letter-spacing:0}
   .meta{margin-top:6px;font-size:15px;line-height:1.45;color:var(--sub);overflow-wrap:anywhere}
   /* 정산한 뒤 지출이 바뀌었다 — 다시 정산 중(2026-09-26). */
-  .recalc{margin-top:16px;padding:13px 16px;border-radius:16px;border:1.5px solid var(--ink);font-size:14.5px;line-height:1.45}
+  .recalc{margin-top:10px;padding:14px 16px;border-radius:20px;background:var(--wash);font-size:14.5px;line-height:1.45}
   .recalc b{display:block;font-size:15.5px;margin-bottom:2px}
 
+  /* 받는 사람이 여럿이면 묶음 사이를 벌린다. */
+  .p+.to{margin-top:32px}
+
   .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
-  .btn{border:0;height:40px;padding:0 13px;border-radius:13px;background:var(--fill);font-weight:700;font-size:14px;
+  .btn{border:0;height:40px;padding:0 15px;border-radius:20px;background:var(--fill);font-weight:700;font-size:14px;
        white-space:nowrap;flex:none;cursor:pointer}
   button:focus-visible,summary:focus-visible,a:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
 
   /* 받는 사람 */
-  .to{background:var(--lime);border-radius:24px;padding:18px;margin-top:18px}
+  .to{background:var(--fill);border-radius:20px;padding:16px;margin-top:18px}
   .who{display:flex;align-items:center;gap:11px;min-width:0}
-  .who .av{width:42px;height:42px;font-size:16px;background:#fff!important}
-  .who b{font-size:20px;line-height:1.3;font-weight:800;letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
-  .acc{margin-top:16px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
-  .acc b{display:block;font-size:26px;line-height:1.25;font-weight:800;letter-spacing:-.01em;margin-top:2px}
-  .to .full{width:100%;height:52px;margin-top:16px;border-radius:17px;background:var(--ink);color:#fff;font-size:16px}
+  .who .av{width:42px;height:42px;font-size:16px}
+  .who b{font-size:19px;line-height:1.3;font-weight:800;letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
+  .acc{margin-top:14px;padding:13px 16px 14px;border-radius:16px;background:#fff;font-size:14px;line-height:1.4;color:var(--sub);overflow-wrap:anywhere}
+  .acc b{display:block;font-size:24px;line-height:1.25;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+  .acc .bank{display:block;margin-bottom:2px}
+  .to .full{width:100%;height:52px;margin-top:10px;border-radius:26px;background:var(--ink);color:#fff;font-size:16px}
 
-  .h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:20px}
-  .h b{font-size:16px;font-weight:700;flex:none}
+  .h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:24px}
+  .h b{font-size:15px;font-weight:800;flex:none}
   .h span{font-size:14px;color:var(--sub);text-align:right}
 
   /* 접었다 펴는 줄. summary 안에 버튼을 넣지 않게 금액 복사는 바깥에 겹친다. */
   details>summary{list-style:none;cursor:pointer}
   details>summary::-webkit-details-marker{display:none}
-  .caret{color:var(--muted);transition:transform .15s}
+  .caret{color:var(--sub);transition:transform .15s}
   details[open]>summary .caret{transform:rotate(180deg)}
   @media (prefers-reduced-motion:reduce){.caret{transition:none}}
   .p{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--hair)}
@@ -62,48 +74,64 @@
   .p>details>summary{flex-wrap:wrap}
   .p>details>summary .nm{flex:1 0 84px;width:0}
   .p>details>summary .amt{margin-left:auto}
+  .p:has(>:is(.btn,.done))>details>summary .amt{font-size:18px;letter-spacing:-.02em}
+  @media (max-width:360px){
+    .p>details>summary{gap:9px}
+    .p>details>summary .nm{flex-basis:56px}
+    .p .av{width:34px;height:34px;font-size:14px}
+    .p>.btn{padding:0 11px;font-size:13px}
+    .acc b{font-size:21px}
+    .p:has(>:is(.btn,.done))>details>summary .amt{font-size:16px}
+  }
   .p>:is(.btn,.done){margin-top:13px}
   .p:has(details[open]){display:block;position:relative}
   .p:has(details[open])>:is(.btn,.done){position:absolute;top:0;right:0}
   .p:has(details[open]):has(>:is(.btn,.done))>details>summary{padding-right:calc(var(--bw,82px) + 10px)}
   .nm{flex:1;min-width:0;overflow-wrap:anywhere}
-  .nm b{display:flex;align-items:center;gap:3px;font-size:16px;font-weight:600}
+  .nm b{display:flex;align-items:center;gap:3px;font-size:16px;font-weight:700}
   .nm b>span{line-height:1.3}
-  .nm small{display:block;white-space:pre-line;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--sub)}
-  .amt{font-size:16.5px;font-weight:700;white-space:pre;text-align:right}
+  .nm small{display:block;white-space:pre-line;margin-top:2px;font-size:13px;line-height:1.35;color:var(--sub)}
+  .amt{font-size:16px;font-weight:800;white-space:pre;text-align:right}
   .amt small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--sub)}
   .pos{color:var(--green)} .neg{color:var(--coral)} .zero{color:var(--sub);font-weight:600}
+  .amt.end{text-decoration:line-through;color:var(--sub);font-weight:600}
 
   /* 계산 */
-  .done{height:40px;display:flex;align-items:center;padding:0 13px;color:var(--sub);font-weight:600;font-size:14px;white-space:nowrap}
-  .calc{background:var(--fill);border-radius:18px;padding:9px 16px 11px;margin-bottom:12px}
+  .done{height:40px;display:flex;align-items:center;gap:6px;padding:0 4px 0 8px;color:var(--sub);font-weight:600;font-size:14px;white-space:nowrap}
+  .done i{width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center}
+  .calc{background:var(--fill);border-radius:20px;padding:9px 16px 11px;margin-bottom:12px}
   .c{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:15px;line-height:1.4}
   .c>span:first-child{color:var(--sub);min-width:0;overflow-wrap:anywhere}
   .c>span:last-child{white-space:nowrap}
-  .c.sum{margin-top:5px;padding-top:12px;border-top:1.5px solid var(--ink);font-size:16.5px;font-weight:700}
+  .c.sum{margin-top:5px;padding-top:12px;border-top:1.5px solid var(--ink);font-size:17px;font-weight:800}
   .c.sum>span:first-child{color:inherit}
-  .c:has(.cico){align-items:center}
-  .c:has(.cico)>span:first-child{display:flex;align-items:center;gap:8px}
-  .c .cico{width:24px;height:24px;border-radius:8px;font-size:12px}
+  .c:has(.cico,.av){align-items:center}
+  .c:has(.cico,.av)>span:first-child{display:flex;align-items:center;gap:10px}
+  .c .cico,.c .av{width:36px;height:36px;font-size:16px}
+  .c .cico{border-radius:12px}
+  .c.i>span:first-child{color:var(--ink);font-weight:700}
+  .c.i>span:last-child{font-size:16px;font-weight:700}
+  .c.i small{display:block;font-size:13px;font-weight:400;line-height:1.35;color:var(--sub)}
   .c.sum:first-child{margin:0;padding-top:7px;border:0}
-  .c .cico svg{width:13px;height:13px}
-  .calc h4{margin:9px 0 2px;padding-top:13px;border-top:1px solid var(--line);font-size:14px;font-weight:700;
+  .c .cico svg{width:20px;height:20px}
+  .calc h4{margin:9px 0 2px;padding-top:13px;border-top:1px solid var(--line);font-size:15px;font-weight:800;
            display:flex;justify-content:space-between;gap:12px}
-  .calc h4+.c,.calc .c.i{font-size:14px}
+  .calc h4 span:last-child{color:var(--sub);font-weight:700;font-size:14px}
+  .calc .c.i{font-size:15px}
   .calc .c.i{padding:5px 0}
 
   /* 나머지 정보 — 세 묶음 */
   .folds{margin-top:34px;border-top:1px solid var(--hair)}
   .fold{border-bottom:1px solid var(--hair)}
   .fold>summary{display:flex;align-items:center;gap:6px;min-height:58px;padding:10px 0}
-  .fold>summary b{flex:1;font-size:16px;font-weight:600}
+  .fold>summary b{flex:1;font-size:16px;font-weight:700}
   .fold>summary span{font-size:14.5px;color:var(--sub);text-align:right}
   .fold>.in{padding-bottom:16px}
   .fold .in>.p:last-child{border:0}
-  .day{display:flex;justify-content:space-between;font-size:14px;font-weight:700;padding:14px 0 2px}
-  .day span:last-child{font-weight:400;color:var(--sub)}
+  .day{display:flex;justify-content:space-between;font-size:15px;font-weight:800;padding:14px 0 2px}
+  .day span:last-child{font-size:14px;font-weight:700;color:var(--sub)}
   .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--hair)}
-  .cico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;font-size:18px;background:var(--fill)}
+  .cico{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:20px;background:#E8E9E5}
   .cat{padding:9px 0}
   .cat .top{display:flex;align-items:center;gap:12px}
   .cat .bar{height:7px;border-radius:4px;background:var(--fill);margin-top:7px;overflow:hidden}
@@ -124,13 +152,13 @@
   .ad .n i{font-style:normal;font-weight:500;font-size:12px;color:var(--sub);margin-left:6px}
   .ad .g{margin-top:3px;font-size:13.5px;color:var(--sub);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;
          -webkit-box-orient:vertical;overflow:hidden}
-  .ad .go{flex:none;height:38px;padding:0 14px;border-radius:13px;background:#fff;font-size:14px;font-weight:700;display:flex;align-items:center}
+  .ad .go{flex:none;height:38px;padding:0 15px;border-radius:19px;background:#fff;font-size:14px;font-weight:700;display:flex;align-items:center}
   .promo{margin-top:26px;padding-top:24px;border-top:1px solid var(--hair)}
   .promo .head{display:flex;align-items:center;gap:12px}
   .promo .t{font-size:16px;font-weight:700}
   .promo .d{margin-top:3px;font-size:14px;color:var(--sub);line-height:1.45}
   .stores{display:flex;gap:8px;margin-top:14px}
-  .store{flex:1;height:48px;border-radius:15px;background:var(--fill);color:var(--ink);display:flex;
+  .store{flex:1;height:48px;border-radius:24px;background:var(--fill);color:var(--ink);display:flex;
          align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:14.5px;text-decoration:none}
   .apps{margin-top:30px}
   .apps>.t{padding-bottom:8px;font-size:16px;font-weight:700}
@@ -146,20 +174,22 @@
   /* 아직 그 스토어에 없는 앱 — 자리는 두고 눌리면 안내만 */
   .app .links button{opacity:.35}
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;
-         background:var(--ink);color:#fff;font-size:14.5px;font-weight:600;padding:12px 18px;border-radius:15px;max-width:calc(100% - 40px);
+         background:var(--ink);color:#fff;font-size:14.5px;font-weight:600;padding:12px 18px;border-radius:24px;max-width:calc(100% - 40px);
          opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.on{opacity:1}
 
   /* 상태 화면 — 만료 · 없음 · 로딩 */
-  .state{margin:88px auto 0;text-align:center}
+  .sheet>.wrap>.state{margin:64px auto 0;text-align:center}
   .state .logo{margin:0 auto;opacity:.4}
   .state .t{margin-top:16px;font-size:20px;font-weight:800}
+  .state .c{display:block;margin-top:6px;padding:0;font-size:13px;color:var(--sub)}
   .state .d{margin-top:7px;font-size:15px;color:var(--sub);line-height:1.5}
   .adsense{margin-top:30px;min-height:1px;overflow:hidden}
   .sk{background:var(--fill);border-radius:10px;animation:sk 1.2s ease-in-out infinite}
-  .sk-title{height:30px;width:46%;margin-top:18px}
-  .sk-meta{height:18px;width:70%;margin-top:9px}
-  .sk-card{height:214px;border-radius:24px;margin-top:18px}
+  .band .sk{background:rgba(20,22,26,.08)}
+  .sk-title{height:34px;width:46%;margin-top:9px}
+  .sk-meta{height:18px;width:62%;margin-top:20px}
+  .sk-card{height:208px;border-radius:20px}
   .sk-line{height:48px;margin-top:16px}
   .loadtext{margin-top:20px;text-align:center;font-size:14px;color:var(--sub)}
   @keyframes sk{0%,100%{opacity:.55}50%{opacity:1}}
@@ -172,20 +202,25 @@
     <symbol id="m-a" viewBox="0 0 100 100"><path d="M50 0C72.5 0 84.6 0 92.3 7.7C100 15.4 100 27.5 100 50C100 72.5 100 84.6 92.3 92.3C84.6 100 72.5 100 50 100C27.5 100 15.4 100 7.7 92.3C0 84.6 0 72.5 0 50C0 27.5 0 15.4 7.7 7.7C15.4 0 27.5 0 50 0Z" fill="#14161A"/><path d="M31 19h38q3 0 3 3v55l-5.7-4.6L60.6 77 54.9 72.4 49.2 77 43.5 72.4 37.8 77 32.1 72.4 26.4 77 28 22q0-3 3-3z" fill="#D9F26A"/><path d="M38 31h24M38 39h24M38 47h14" fill="none" stroke="#14161A" stroke-width="3.4" stroke-linecap="round" opacity=".28"/><path d="M39 59l7.5 7.5L62 51" fill="none" stroke="#14161A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M3.6 1.8a1.3 1.3 0 0 0-.5 1.05v18.3c0 .43.19.82.5 1.05L13.4 12 3.6 1.8Zm11.1 8.9L5.5 1.2l11.6 6.6-2.4 2.9Zm0 2.6 2.4 2.9-11.6 6.6 9.2-9.5Zm3.8-4.4 2.6 1.5c.87.5.87 1.75 0 2.25l-2.6 1.5L15.7 12l2.8-3.1Z"/></symbol>
     <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.3 12.8c0-2.2 1.8-3.3 1.9-3.35-1.04-1.52-2.65-1.73-3.22-1.75-1.37-.14-2.68.8-3.37.8-.7 0-1.77-.78-2.9-.76-1.5.02-2.88.87-3.65 2.2-1.55 2.7-.4 6.7 1.12 8.9.74 1.07 1.63 2.27 2.79 2.23 1.12-.05 1.54-.72 2.9-.72 1.35 0 1.73.72 2.9.7 1.2-.02 1.96-1.09 2.7-2.17.85-1.24 1.2-2.45 1.22-2.51-.03-.01-2.34-.9-2.36-3.57ZM14.1 5.9c.61-.75 1.03-1.78.92-2.82-.88.04-1.96.59-2.6 1.33-.57.66-1.07 1.72-.94 2.73.99.08 2-.5 2.62-1.24Z"/></symbol>
   </defs>
 </svg>
-<div id="app"><div class="loading">
-  <div class="brandrow"><svg class="ico" width="22" height="22" viewBox="0 0 100 100" aria-hidden="true"><use href="#m-a"></use></svg><span class="wordmark">딱정산</span></div>
-  <div class="sk sk-title"></div>
-  <div class="sk sk-meta"></div>
-  <div class="sk sk-card"></div>
-  <div class="sk sk-line"></div>
-  <div class="sk sk-line"></div>
-  <div class="loadtext">정산을 불러오는 중</div>
-</div></div>
+<div id="app">
+  <header class="band"><div class="wrap">
+    <div class="brandrow"><svg class="ico" width="22" height="22" viewBox="0 0 100 100" aria-hidden="true"><use href="#m-a"></use></svg><span class="wordmark">딱정산</span></div>
+    <div class="sk sk-meta"></div>
+    <div class="sk sk-title"></div>
+  </div></header>
+  <div class="sheet"><div class="wrap">
+    <div class="sk sk-card"></div>
+    <div class="sk sk-line"></div>
+    <div class="sk sk-line"></div>
+    <div class="loadtext">정산을 불러오는 중</div>
+  </div></div>
+</div>
 <script>
 const FN = 'https://fvdihfmpjmgoffxosrmj.supabase.co/functions/v1/ddak-share/';
 
@@ -308,14 +343,23 @@ function brandRow() {
   return r;
 }
 
+/// 라임 머리판 + 흰 시트. 시트 안쪽을 돌려준다.
+function shell(...head) {
+  const band = el('header', 'band');
+  band.appendChild(el('div', 'wrap')).append(brandRow(), ...head);
+  const sheet = el('main', 'sheet');
+  const page = sheet.appendChild(el('div', 'wrap'));
+  app.replaceChildren(band, sheet);
+  return page;
+}
+
 function state(title, body, code) {
   const box = el('div', 'state');
   box.innerHTML = icon('m-a', 44, 'logo');
   box.appendChild(el('div', 't', title));
   box.appendChild(el('div', 'd', body));
   if (code) box.appendChild(el('div', 'c', code));
-  app.innerHTML = '';
-  app.append(brandRow(), box);
+  shell().appendChild(box);
 }
 
 // 카테고리 id → {name, color, icon(path), emoji}. 스냅샷이 싣고 온다(없으면 아이콘 없이).
@@ -326,16 +370,21 @@ function cico(id) {
   const st = id && STYLES[id];
   if (!st) return null;
   const c = el('span', 'cico');
-  if (hexOk(st.color)) c.style.background = st.color + '2E';
+  if (hexOk(st.color)) {
+    // 앱 CategoryTile과 같은 섞기. 옛 브라우저는 투명도로.
+    c.style.background = st.color + '2E';
+    c.style.background = `color-mix(in srgb, ${st.color} 18%, #fff)`;
+  }
   if (st.icon) {
     // innerHTML 대신 DOM으로 — 링크 내용은 남이 만든 데이터다.
     const svg = document.createElementNS(SVGNS, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('width', '20');
-    svg.setAttribute('height', '20');
+    svg.setAttribute('width', '23');
+    svg.setAttribute('height', '23');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', '#14161A');
-    svg.setAttribute('stroke-width', '2');
+    if (hexOk(st.color)) svg.style.stroke = `color-mix(in srgb, ${st.color} 32%, #14161A)`;
+    svg.setAttribute('stroke-width', '1.9');
     svg.setAttribute('stroke-linecap', 'round');
     svg.setAttribute('stroke-linejoin', 'round');
     const path = document.createElementNS(SVGNS, 'path');
@@ -383,11 +432,14 @@ function button(text, cls, onclick, aria) {
   return b;
 }
 
-/// 계산 한 줄.
-function calc(label, amount, cls, categoryId) {
+/// 계산 한 줄. [categoryId]는 카테고리나 앞에 놓을 노드(얼굴).
+function calc(label, amount, cls, categoryId, sub) {
   const r = el('div', 'c' + (cls ? ' ' + cls : ''));
-  const name = el('span', null, label);
-  const ic = cico(categoryId);
+  const name = el('span');
+  const text = name.appendChild(el('span', null, label));
+  if (sub) text.appendChild(el('small', null, sub));
+  // 항목이 아닌 줄(조정·단위 맞추기)도 글 왼쪽 끝을 맞춘다.
+  const ic = categoryId instanceof Node ? categoryId : cico(categoryId) || (cls === 'i' && Object.keys(STYLES).length ? el('span', 'cico', '±') : null);
   if (ic) name.prepend(ic);
   r.append(name, el('span', null, amount));
   return r;
@@ -424,7 +476,7 @@ function personCalc(b, s) {
   const mine = s.payByCurrency || isTwin(s, b.name) ? [] : ownOf(s, b.name);
   if (mine.length > 1 || started) mine.forEach(t => box.appendChild(calc((t.fromName === b.name
     ? t.done ? L3(`${t.toName}에게 보냄`, `Sent to ${t.toName}`, `${t.toName}さんへ送金済み`) : L3(`${t.toName}에게 보낼 돈`, `To ${t.toName}`, `${t.toName}さんへ`)
-    : t.done ? L3(`${t.fromName}에게 받음`, `Received from ${t.fromName}`, `${t.fromName}さんから受取済み`) : L3(`${t.fromName}에게 받을 돈`, `From ${t.fromName}`, `${t.fromName}さんから`)), won(t.amount), 'i')));
+    : t.done ? L3(`${t.fromName}에게 받음`, `Received from ${t.fromName}`, `${t.fromName}さんから受取済み`) : L3(`${t.fromName}에게 받을 돈`, `From ${t.fromName}`, `${t.fromName}さんから`)), won(t.amount), 'i', avatar(t.fromName === b.name ? t.toName : t.fromName))));
   const paid = b.paidItems || [];
   if (paid.length) {
     box.appendChild(calcHead(L3('낸 돈', 'Paid', '支払った額'), won(b.paid)));
@@ -433,13 +485,20 @@ function personCalc(b, s) {
   const owed = (b.items || []).filter(i => i.amount !== 0);
   if (owed.length || b.adjust || b.rounding) {
     box.appendChild(calcHead(L3('몫', 'Share', '負担分'), b.owed !== undefined ? won(b.owed) : ''));
-    owed.forEach(i => box.appendChild(calc(`${i.title || NOITEM} · ${paidBy(i.payerName)}`, won(i.amount), 'i', i.categoryId)));
+    owed.forEach(i => box.appendChild(calc(i.title || NOITEM, won(i.amount), 'i', i.categoryId, paidBy(i.payerName))));
     if (b.adjust) box.appendChild(calc(`${L3('개인 조정', 'Adjustment', '個別調整')} · ${b.adjust > 0 ? MORE : LESS}`, signed(b.adjust), 'i'));
     if (b.rounding) box.appendChild(calc(`${s.rounding || L3('단위 맞추기', 'Rounding', '端数調整')} · ${b.rounding > 0 ? MORE : LESS}`, signed(b.rounding), 'i'));
   }
   return box;
 }
 
+/// 앱의 완료 표시 — 먹색 원에 라임 체크.
+function doneMark() {
+  const d = el('span', 'done');
+  d.innerHTML = `<i>${icon('i-check', 12)}</i>`;
+  d.append(DONE);
+  return d;
+}
 const DONE = L3('완료', 'Done', '完了');
 /// 진짜로 주고받을 송금 — 만든 사람이 고른 방식의 것.
 const mainTransfers = s => (s.payByCurrency ? s.currencyTransfers : s.transfers) || [];
@@ -465,7 +524,7 @@ function personRow(name, note, amount, cls, body, btn) {
   const nm = el('div', 'nm');
   const b = el('b');
   b.appendChild(el('span', null, name));
-  if (body) b.insertAdjacentHTML('beforeend', icon('i-down', 16, 'caret'));
+  if (body) b.insertAdjacentHTML('beforeend', icon('i-down', 18, 'caret'));
   nm.appendChild(b);
   if (note) nm.appendChild(el('small', null, note));
   sum.appendChild(nm);
@@ -488,7 +547,7 @@ function fold(title, sub, fill) {
   const d = el('details', 'fold');
   const s = el('summary');
   s.append(el('b', null, title), el('span', null, sub));
-  s.insertAdjacentHTML('beforeend', icon('i-down', 16, 'caret'));
+  s.insertAdjacentHTML('beforeend', icon('i-down', 18, 'caret'));
   const body = el('div', 'in');
   fill(body);
   d.append(s, body);
@@ -512,7 +571,6 @@ function receiverCard(name, accounts, done) {
   const box = el('section', 'to');
   const who = el('div', 'who');
   if (done) {
-    box.style.background = 'var(--fill)';
     who.append(avatar(name), el('b', null, L3(`${josa(name, '은', '는')} 다 받았어요`, `${name} has been paid`, `${name}さんは受け取り済みです`)));
     box.appendChild(who);
     return box;
@@ -522,7 +580,7 @@ function receiverCard(name, accounts, done) {
   accounts.forEach(account => {
     const acc = el('div', 'acc');
     const m = splitAccount(account);
-    if (m) acc.append([m[1], m[3]].filter(Boolean).join(' · '), el('b', null, m[2]));
+    if (m) acc.append(el('span', 'bank', [m[1], m[3]].filter(Boolean).join(' · ')), el('b', null, m[2]));
     else acc.appendChild(el('b', null, account));
     box.append(acc, button(L3('계좌 복사', 'Copy account', '口座をコピー'), 'full',
       () => copy(m ? `${m[1]} ${m[2]}`.trim() : account, L3('계좌를 복사했어요', 'Account copied', '口座をコピーしました'))));
@@ -571,12 +629,13 @@ function render(data) {
     return [...new Set(own.length || isTwin(s, name) ? own : allAccounts.filter(a => a.name === name && a.account).map(a => a.account))];
   };
 
-  const page = el('main');
-  page.append(brandRow(), el('h1', null, s.title || untitled));
-  page.appendChild(el('div', 'meta', [s.date, s.groupName].filter(Boolean).join(' · ')));
-  page.appendChild(el('div', 'meta', L3(`${members.length}명이 ${won(s.total)} 썼어요`,
-    `${peopleN(members.length)} spent ${won(s.total)}`, `${members.length}人で${won(s.total)}使いました`)));
-  if (!page.children[2].textContent) page.children[2].remove();
+  const total = el('div', 'total', L3('총 결제', 'Total spent', '支払い合計'));
+  const [pre, post] = unit();
+  const sum = el('b', String(won(s.total)).length > 12 ? 'long' : '', pre + num(s.total));
+  if (post) sum.appendChild(el('small', null, post));
+  total.appendChild(sum);
+  const page = shell(el('div', 'when', [s.date, s.groupName, peopleN(members.length)].filter(Boolean).join(' · ')),
+    el('h1', null, s.title || untitled), total);
   if (data.recalc) {
     const r = el('div', 'recalc');
     r.append(el('b', null, L3('다시 정산 중', 'Re-settling', '再精算中')),
@@ -639,8 +698,8 @@ function render(data) {
       page.appendChild(personRow(t.fromName,
         // 받는 사람 이름이 겹치면 이 송금이 어느 계좌로 가는지 줄마다 적는다.
         [!t.done && isTwin(s, r.name) && (t.account || L3('이 사람 계좌는 없어요. 직접 물어봐 주세요.', 'No account for this one. Ask them directly.', 'この人の口座はありません。直接聞いてください。')), ...others.map(x => L3(`${x.toName}에게도 ${won(x.amount)}`, `Also ${won(x.amount)} to ${x.toName}`, `${x.toName}さんにも${won(x.amount)}`))].filter(Boolean).join('\n'),
-        won(t.amount), t.done ? 'zero' : '', b && personCalc(b, s),
-        t.done ? el('span', 'done', DONE) : button(L3('금액 복사', 'Copy', 'コピー'), '',
+        won(t.amount), t.done ? 'end' : '', b && personCalc(b, s),
+        t.done ? doneMark() : button(L3('금액 복사', 'Copy', 'コピー'), '',
           () => copy(num(t.amount).replace(/,/g, ''), L3(`${won(t.amount)} 복사했어요`, `Copied ${won(t.amount)}`, `${won(t.amount)}をコピーしました`)),
           L3(`${won(t.amount)} 복사`, `Copy ${won(t.amount)}`, `${won(t.amount)}をコピー`))));
     });
@@ -730,8 +789,8 @@ function render(data) {
           if (ic) row.appendChild(ic);
           const nm = el('div', 'nm');
           nm.append(el('b', null, e.title || NOITEM), el('small', null, `${paidBy(e.payerName)} · ${peopleN(e.count)}`));
-          const a = el('div', 'amt', e.foreign || won(e.amount));
-          if (e.foreign) a.appendChild(el('small', null, won(e.amount)));
+          const a = el('div', 'amt', won(e.amount));
+          if (e.foreign) a.appendChild(el('small', null, e.foreign));
           row.append(nm, a);
           body.appendChild(row);
         });
@@ -779,13 +838,11 @@ function render(data) {
       : L3('이 링크에는 계좌를 넣지 않았어요', 'Bank accounts are not included in this link', '口座はこのリンクに含まれていません'));
   page.appendChild(foot);
 
-  app.innerHTML = '';
-  app.appendChild(page);
   const ad = adsenseBox() || houseAd(data.apps);
-  if (ad) app.appendChild(ad);
-  app.appendChild(promo());
+  if (ad) page.appendChild(ad);
+  page.appendChild(promo());
   const list = apps(data.apps);
-  if (list) app.appendChild(list);
+  if (list) page.appendChild(list);
 }
 
 /// Junish 앱 목록. 스토어 주소는 서버(junish_apps)가 준다 —
