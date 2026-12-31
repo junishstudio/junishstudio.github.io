@@ -349,7 +349,8 @@ function shell(...head) {
   band.appendChild(el('div', 'wrap')).append(brandRow(), ...head);
   const sheet = el('main', 'sheet');
   const page = sheet.appendChild(el('div', 'wrap'));
-  app.replaceChildren(band, sheet);
+  app.innerHTML = '';
+  app.append(band, sheet);
   return page;
 }
 
